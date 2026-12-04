@@ -72,7 +72,7 @@
   <link rel="stylesheet" href="tablet.css?v=20261122a">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" id="app-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
   <link rel="manifest" id="app-manifest" href="/manifest.webmanifest">
   <meta name="apple-mobile-web-app-title" content="СЕПТ · ДЗ">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +103,15 @@
        чтобы приложение сразу знало, чьё это ДЗ. */
     (function () {
       var m = /[?&]k=([0-9a-fA-F-]{36})(?:&|$)/.exec(location.search);
-      if (m) document.getElementById("app-manifest").href = "/api/manifest?k=" + m[1].toLowerCase();
+      /* ?icon=a|b|v|g — значок, выбранный учеником в боте (a голубой, b терракотовый,
+         v ночной, g только камертон). iPhone берёт apple-touch-icon в момент «На экран
+         Домой», поэтому подменяем его до этого; без параметра — обычный значок. */
+      var ic = /[?&]icon=([abvg])(?:&|$)/.exec(location.search);
+      if (ic) document.getElementById("app-touch-icon").href = "/icons/home/" + ic[1] + "-180.png";
+      var q = [];
+      if (m) q.push("k=" + m[1].toLowerCase());
+      if (ic) q.push("icon=" + ic[1]);
+      if (q.length) document.getElementById("app-manifest").href = "/api/manifest?" + q.join("&");
     })();
   </script>
 </head>
