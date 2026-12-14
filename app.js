@@ -2712,7 +2712,7 @@ function openBookingFromLink() {
   var bp = linkBookParam();
   if (!bp || state.isAdmin) return false;
   openBooking();
-  state.bookDay = bp.day; state.bookStart = bp.start; state._bookPicked = true; state._bookFromLink = true;
+  state.bookDay = bp.day; state.bookStart = bp.start; state._bookPicked = true; state._bookFromLink = true; state._bookAuto = true;
   render();
   return true;
 }
@@ -2734,9 +2734,11 @@ function loadBook() {
 function submitAppBooking() {
   var b = state.book;
   if (!b || state.bookStart == null || state._bookSending) return;
+  // 14.12 (Коля): разрешение «писать в бот» спрашиваем параллельно, а не перед записью —
+  // запись не ждёт ответа, человек сразу попадает на оплату.
   if (window.GUEST_ON && tg && typeof tg.requestWriteAccess === "function" && !state._askedWrite) {
     state._askedWrite = true;
-    try { tg.requestWriteAccess(function () { submitAppBooking(); }); return; } catch (e) {}
+    try { tg.requestWriteAccess(function () {}); } catch (e) {}
   }
   state._bookSending = true; state.bookErr = ""; render();
   fetch(BOOK_API, { method: "POST", headers: { "content-type": "application/json", "x-tg-init-data": (tg && tg.initData) || "" },
@@ -2855,6 +2857,10 @@ function renderBook() {
   var title = b.mode === "trial" ? "Пробный урок" : "Запись на урок";
   var pend = b.mode === "trial" ? (b.pending || state.peekPending) : null;
   if (pend) { app.innerHTML = top("Пробный урок", pend.status === "receipt_sent" ? "Чек на проверке" : "Осталось оплатить") + wrap(bkPayHtml(pend, b)); wireActs(); bkWirePay(pend); return; }
+  if (state._bookLinkSending) {
+    if (state._bookSending) { app.innerHTML = top("Пробный урок", "") + wrap('<div class="courses-empty">Закрепляю время за тобой…</div>'); wireActs(); return; }
+    state._bookLinkSending = false;
+  }
   if (b.mode === "nosub") {
     app.innerHTML = top(title, "") + wrap('<div class="cab-card" style="margin:0;"><div style="font-size:17px;font-weight:700;">Уроки в абонементе закончились</div><div class="lesson-sub" style="margin-top:6px;">Пополни уроки — и сразу выберешь время.</div></div>' +
       '<button class="cta terra" data-act="cab-renew">Пополнить уроки</button>');
@@ -2898,9 +2904,15 @@ function renderBook() {
     if (state._bookFromLink) {
       state._bookFromLink = false;
       var lk = days.filter(function (d) { return d.day === state.bookDay; })[0];
+      var auto = state._bookAuto; state._bookAuto = false;
       if (!lk || lk.starts.indexOf(state.bookStart) === -1) {
         state.bookStart = null;
         state.bookErr = "Это время уже заняли, пока ты переходил(а) с сайта. Выбери другое — вот свободное.";
+      } else if (auto && b.mode === "trial") {
+        // 14.12 (Коля): время уже выбрано на сайте — не спрашиваем второй раз, сразу бронь и оплата
+        state._bookLinkSending = true;
+        submitAppBooking();
+        return;
       }
     }
     if (!state.bookDay || !days.some(function (d) { return d.day === state.bookDay; })) state.bookDay = days[0].day;
