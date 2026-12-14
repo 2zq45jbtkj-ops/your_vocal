@@ -58,7 +58,7 @@
       '<span style="width:36px;height:36px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:color-mix(in oklch, var(--terra) 16%, transparent);">' +
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--terra)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4L3 11l6 2.2M21 4l-3.5 16-5.6-4.6M21 4L9 13.2v5.3l2.9-3.1"/></svg></span>' +
       '<span style="flex:1;min-width:0;"><span style="display:block;font-size:14.5px;font-weight:600;">Написать Николаю</span>' +
-      '<span class="lesson-sub" style="display:block;font-size:12.5px;margin-top:2px;line-height:1.4;">' + (txt || "Что-то не грузится или не получается оплатить — напиши в Telegram @nikolaisept1") + "</span></span>" +
+      "</span>" +
       (window.SVG && SVG.chevronRight ? SVG.chevronRight : "") + "</button>";
   }
   function planPicker(sel) {
@@ -129,14 +129,14 @@
     if (cur && cur.status === "receipt_sent") {
       var pp = PLANS[cur.plan] || PLANS[1];
       app.innerHTML = top("Чек на проверке") + wrap(statusCard("✓", "Чек у Николая", pp.title + " · " + pp.amount + "/мес",
-        "Он проверит перевод и напишет тебе в бот. Копия чека уже в чате с ботом.") + contact("Есть вопрос — напиши в Telegram @nikolaisept1"));
+        "Он проверит перевод и напишет тебе в бот. Копия чека уже в чате с ботом.") + contact());
       wire(); return;
     }
     if (cur && cur.status === "active") {
       var pa = PLANS[cur.plan] || PLANS[1];
       app.innerHTML = top("Активно") + wrap(statusCard("✓", "Наставничество активно", pa.title + (cur.ends_on ? " · до " + dmy(cur.ends_on) : ""),
         "Следующий шаг — встреча-знакомство в Телемосте на 10 минут. Я напишу тебе в Telegram, чтобы выбрать время, и пришлю ссылку на встречу. На встрече покажу, как заниматься с приложением и как присылать записи.") +
-        contact("Хочешь договориться о встрече быстрее — напиши в Telegram @nikolaisept1"));
+        contact());
       wire(); return;
     }
     var p = PLANS[state.mentorPlan] || PLANS[1];
