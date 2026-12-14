@@ -989,7 +989,7 @@ function loadPendingHw() {
       var list = (d && d.pending) || [];
       var old = JSON.stringify(state.pendingHwLessons || []);
       state.pendingHwLessons = list;
-      if (JSON.stringify(list) !== old && state.screen === "courses") renderCourses();
+      if (JSON.stringify(list) !== old && state.screen === "courses") render(); // через render(): renderCourses сам по себе стирает Dock
     })
     .catch(function () { state._pendingHwLoading = false; state._pendingHwAt = Date.now(); });
 }
