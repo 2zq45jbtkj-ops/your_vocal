@@ -1226,6 +1226,22 @@ function trFavBtnHtml(key, title, lessonN) {
     '" data-trfav-n="' + lessonN + '" aria-label="' + (on ? "Убрать из избранного" : "В избранное") + '" aria-pressed="' + on + '">' + SVG.star(on) + "</button>";
 }
 window.trFavBtnHtml = trFavBtnHtml;
+/* 15.12: когда раздел распевок последний раз пели — для галочки в «Избранном» */
+window.trMarkDone = function (key) {
+  try { var m = JSON.parse(localStorage.getItem("trLastDone") || "{}"); m[key] = Date.now(); localStorage.setItem("trLastDone", JSON.stringify(m)); } catch (e) {}
+};
+window.trDoneAgo = function (key) {
+  var t = 0;
+  try { t = (JSON.parse(localStorage.getItem("trLastDone") || "{}"))[key] || 0; } catch (e) {}
+  if (!t || new Date(t).toDateString() !== new Date().toDateString()) return "сегодня";
+  var min = Math.round((Date.now() - t) / 60000);
+  if (min < 2) return "только что";
+  if (min < 60) return min + " " + plural(min, "минуту", "минуты", "минут") + " назад";
+  var h = Math.round(min / 60);
+  if (h === 1) return "час назад";
+  return h + " " + plural(h, "час", "часа", "часов") + " назад";
+};
+window.trDoneBadge = '<span class="tr-done-badge" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
 document.addEventListener("click", function (e) {
   var b = e.target && e.target.closest && e.target.closest("[data-trfav]");
   if (!b) return;

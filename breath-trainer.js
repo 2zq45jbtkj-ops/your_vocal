@@ -95,6 +95,7 @@
   function markDone(sid, exid) {
     var l = loadLog(), k = ymd(), tag = sid + ":" + exid, list = l[k] || [];
     if (list.indexOf(tag) === -1) { list.push(tag); l[k] = list; saveLog(l); }
+    if (window.trMarkDone) trMarkDone("tr:" + sid);
     if (window.trackEv) trackEv("trainer_done", { section: sid, exercise: exid });
   }
   function streak() {
@@ -950,11 +951,15 @@
   window.trainerFavCardHtml = function (sid, lessonLabel) {
     var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
     if (!s) return "";
-    var n = s.exercises.length;
-    return '<div class="tr-card-wrap tr-compact"><button type="button" class="tr-card tone-' + s.tone + '" data-tr-open="' + s.id + '">' +
+    var n = s.exercises.length, done = todayList();
+    var sung = s.exercises.some(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
+    return '<div class="tr-card-wrap tr-compact' + (sung ? " tr-sung" : "") + '">' + (sung && window.trDoneBadge ? trDoneBadge : "") +
+        '<button type="button" class="tr-card tone-' + s.tone + '" data-tr-open="' + s.id + '">' +
         '<span class="tr-card-ic">' + ico(s.icon) + "</span>" +
         '<span class="tr-card-tx"><span class="tr-card-t">' + h(s.title) + "</span>" +
-          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " мин</span></span></button>" +
+          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " мин</span>" +
+          (sung ? '<span class="tr-sung-l">Спета ' + h(window.trDoneAgo ? trDoneAgo("tr:" + s.id) : "сегодня") + "</span>" : "") +
+        "</span></button>" +
         (window.trFavBtnHtml ? trFavBtnHtml("tr:" + s.id, s.title, 1) : "") +
       "</div>";
   };

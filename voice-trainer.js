@@ -76,6 +76,7 @@
   function markDone(sid, exid) {
     var l = jget(LOG_KEY), d = ymd(), t = sid + ":" + exid; l[d] = l[d] || [];
     if (l[d].indexOf(t) === -1) { l[d].push(t); ls(LOG_KEY, JSON.stringify(l)); }
+    if (window.trMarkDone) trMarkDone("vt:" + sid);
     if (window.trackEv) trackEv("vt_done", { section: sid, exercise: exid });
   }
   function streak() {
@@ -763,11 +764,15 @@
   window.voiceFavCardHtml = function (sid, lessonLabel) {
     var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
     if (!s) return "";
-    var n = s.exercises.length;
-    return '<div class="tr-card-wrap tr-compact"><button type="button" class="tr-card tone-' + s.tone + '" data-vt-open="' + s.id + '">' +
+    var n = s.exercises.length, done = todayList();
+    var sung = s.exercises.some(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
+    return '<div class="tr-card-wrap tr-compact' + (sung ? " tr-sung" : "") + '">' + (sung && window.trDoneBadge ? trDoneBadge : "") +
+        '<button type="button" class="tr-card tone-' + s.tone + '" data-vt-open="' + s.id + '">' +
         '<span class="tr-card-ic">' + svg(s.icon) + "</span>" +
         '<span class="tr-card-tx"><span class="tr-card-t">' + h(s.title) + "</span>" +
-          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + "</span></span></button>" +
+          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + "</span>" +
+          (sung ? '<span class="tr-sung-l">Спета ' + h(window.trDoneAgo ? trDoneAgo("vt:" + s.id) : "сегодня") + "</span>" : "") +
+        "</span></button>" +
         (window.trFavBtnHtml ? trFavBtnHtml("vt:" + s.id, s.title, 2) : "") +
       "</div>";
   };
