@@ -901,117 +901,256 @@ function roadmapScrollHtml(filter) {
   return out;
 }
 
-function lessonsGridHtml() {
-  var tiles = "";
-  for (var n = 1; n <= TOTAL_LESSONS; n++) {
-    var isOpenLesson = LESSON && n === (LESSON.id || 1);
-    if (isOpenLesson) {
-      tiles +=
-        '<div class="lesson-tile" data-act="open-lesson">' +
-          '<div class="lesson-dot" style="background:oklch(56% 0.09 235);">' + n + "</div>" +
-          '<div class="lesson-tile-name">' + esc(lessonShortName(n)) + "</div>" +
-        "</div>";
-    } else if (lessonUnlocked(n)) {
-      tiles +=
-        '<div class="lesson-tile" data-act="open-lesson-num" data-lesson-num="' + n + '">' +
-          '<div class="lesson-dot" style="background:oklch(56% 0.09 235);">' + n + "</div>" +
-          '<div class="lesson-tile-name">' + esc(lessonShortName(n)) + "</div>" +
-        "</div>";
-    } else {
-      tiles +=
-        '<div class="lesson-tile locked">' +
-          '<div class="lesson-dot" style="background:var(--line);color:var(--locked);">' + n + "</div>" +
-          '<div class="lesson-tile-name">' + esc(lessonShortName(n)) + "</div>" +
-        "</div>";
-    }
-  }
-  return '<div class="courses-grid">' + tiles + "</div>";
+/* ===== 15.12 (Николай): экран «Уроки», вариант В2 =====
+   Шапка с подсказкой «Сегодня — <шаг> по теме «X».», переключатель тем,
+   карточка текущего урока со степпером из 4 шагов, «Избранные распевки»,
+   плитки тем в 2 колонки по ступеням (уровни из data/lesson-plans.json).
+   «Дорожная карта урока» убрана — всё видно на плитках. */
+var LS_STEP_KEYS = ["lecture", "quiz", "warmups", "song"];
+var LS_STEP_LABELS = ["Лекция", "Тест", "Распевки", "Песня"];
+var LS_STEP_ICONS = [
+  "M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2",
+  "M9 11l3 3 8-8M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11",
+  "M3 12h3l3-7 4 14 3-7h5",
+  "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"
+];
+/* Иконки тем 1–30 (контур, один цвет) */
+var LS_TOPIC_ICONS = [
+  "M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8",
+  "M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12",
+  "M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5",
+  "M13 2L4 14h7l-1 8 9-12h-7l1-8z",
+  "M12 3v18M8 7c0 3 8 3 8 0M8 12c0 3 8 3 8 0M8 17c0 3 8 3 8 0",
+  "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  "M3 17l6-6 4 4 8-8M15 7h6v6",
+  "M21 12a8 8 0 0 1-12 7l-6 2 2-5a8 8 0 1 1 16-4z",
+  "M3 12L21 6M3 12l18 6",
+  "M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z",
+  "M12 4C8 8 7 14 9 20M12 4c4 4 5 10 3 16",
+  "M7 4c-2 5-2 11 0 16M17 4c2 5 2 11 0 16M12 6v12",
+  "M6 4h12l-1 9-5 7-5-7z",
+  "M12 20a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM9 8V4h6v4",
+  "M3 19l5-13 4 13zM12 19l5-13 4 13",
+  "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  "M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-3-2 2-2 4-2 7 0 4 3 7 7 7z",
+  "M9 16a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM15 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
+  "M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0",
+  "M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0M10 10a2 2 0 0 1 4 0",
+  "M4 7h16M4 12h10M4 17h13",
+  "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
+  "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6",
+  "M3 12c3-4 15-4 18 0-3 5-15 5-18 0zM3 12h18",
+  "M3 18c0-7 4-12 9-12s9 5 9 12M3 18h18",
+  "M8 4h8v8a4 4 0 0 1-8 0zM12 4v7",
+  "M4 6c0 7 3 13 8 13s8-6 8-13M8 6v4M16 6v4",
+  "M3 12c3-3 5-4 9-2 4-2 6-1 9 2-3 4-6 6-9 6s-6-2-9-6z",
+  "M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 8v13M5 14a7 7 0 0 0 14 0M8 12h8",
+  "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"
+];
+var LS_ICO_CHECK = "M5 12l5 5 9-10";
+var LS_ICO_LOCK = "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4";
+var LS_ICO_CLOCK = "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2";
+var LS_ICO_LIST = "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01";
+function lsSvg(d, size, cls) {
+  return '<svg' + (cls ? ' class="' + cls + '"' : "") + ' width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+}
+function lessonStepFlags(n) {
+  var isOpen = LESSON && n === (LESSON.id || 1);
+  if (isOpen) return { lecture: !!state.lectureViewed, quiz: !!state.quizDone, warmups: !!state.warmupsDone, song: !!state.songDone };
+  var p = (state.progressByLesson && state.progressByLesson[n]) || {};
+  return { lecture: !!p.lecture, quiz: !!p.quiz, warmups: !!p.warmups, song: !!p.song };
+}
+function lessonLevel(n) {
+  var pl = planForLesson(n);
+  if (pl && pl.level) return pl.level;
+  return n <= 10 ? "A" : n <= 23 ? "B" : "C";
+}
+var LS_LEVEL_TITLES = { A: "Ступень 1 · Основа", B: "Ступень 2 · Анатомия и контроль", C: "Ступень 3" };
+
+/* ДЗ на проверке: номера уроков, где у ученика есть сданное, но ещё не
+   отмеченное Николаем задание (hw_items.status = 'new'). Тянем один раз на заход. */
+function loadPendingHw() {
+  if (window.GUEST_ON || state._pendingHwLoading || state._pendingHwAt && Date.now() - state._pendingHwAt < 60000) return;
+  state._pendingHwLoading = true;
+  var q = state.accessToken ? "?token=" + encodeURIComponent(state.accessToken) : "";
+  fetch("/api/submit" + q, { headers: { "x-tg-init-data": (tg && tg.initData) || "" } })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      state._pendingHwLoading = false;
+      state._pendingHwAt = Date.now();
+      var list = (d && d.pending) || [];
+      var old = JSON.stringify(state.pendingHwLessons || []);
+      state.pendingHwLessons = list;
+      if (JSON.stringify(list) !== old && state.screen === "courses") renderCourses();
+    })
+    .catch(function () { state._pendingHwLoading = false; state._pendingHwAt = Date.now(); });
 }
 
-/* Свёрнута ли «Дорожная карта урока» — запоминаем выбор ученика между заходами */
-function roadmapCollapsed() {
-  try { return localStorage.getItem("vocalAppRoadmapCollapsed") === "1"; } catch (e) { return false; }
-}
-
-/* 27.11 (Коля): шапка «Уроков» — приветствие по имени и куда идти дальше
-   (вместо «Курс / Курс вокала / 30 уроков»). Строка-подсказка нажимается и открывает урок. */
-function coursesGreetHtml() {
-  var nm = String(state.firstName || "").trim();
-  if (/^гость$/i.test(nm)) nm = "";
-  var title = nm ? "Привет, " + esc(nm) + "&nbsp;👋" : "Привет&nbsp;👋";
-  var next = 0, anyDone = false, allUnlockedDone = true;
+/* Какой урок сейчас и какой шаг в нём следующий */
+function coursesCurrent() {
   for (var n = 1; n <= TOTAL_LESSONS; n++) {
     if (!lessonUnlocked(n)) continue;
-    var st = lessonStatus(n);
-    if (st === "completed") { anyDone = true; continue; }
-    allUnlockedDone = false;
-    if (!next) next = n;
+    if (lessonStatus(n) === "completed") continue;
+    var f = lessonStepFlags(n), step = 0;
+    while (step < 4 && f[LS_STEP_KEYS[step]]) step++;
+    return { n: n, step: step, flags: f };
   }
-  var line, act = "";
-  if (next) {
-    var st2 = lessonStatus(next), name = "«" + esc(lessonShortName(next)) + "»";
-    // 27.11 (Коля): первая тема — всегда «Начнём изучать», без «продолжим»
-    if (next === 1) line = "Начнём изучать тему " + name;
-    else if (st2 === "in-progress") line = "Продолжим урок " + name;
-    else if (!anyDone) line = "Начнём с урока " + name;
-    else line = "Продолжим с урока " + name;
-    var isOpen = LESSON && next === (LESSON.id || 1);
-    act = isOpen ? ' data-act="open-lesson"' : ' data-act="open-lesson-num" data-lesson-num="' + next + '"';
-  } else if (anyDone && allUnlockedDone) {
-    var lastOpen = 0; for (var k = 1; k <= TOTAL_LESSONS; k++) if (lessonUnlocked(k)) lastOpen = k;
-    line = lastOpen >= TOTAL_LESSONS ? "Все уроки пройдены 🎉" : "Новый урок откроется после занятия";
-  } else {
-    line = "Уроки откроются после первого занятия";
-  }
-  // Гость (тест-драйв): свой текст — куда нажать первым делом
-  if (window.GUEST_ON && next) {
+  return null;
+}
+
+function coursesGreetHtml(cur) {
+  var nm = String(state.firstName || "").trim();
+  if (/^гость$/i.test(nm)) nm = "";
+  var title = nm ? "Привет, " + esc(nm) : "Привет";
+  var line;
+  if (window.GUEST_ON && cur) {
     title = "Загляни в уроки";
-    line = "Начни с урока «" + esc(lessonShortName(next)) + "» — он открыт";
+    line = "Начни с урока «" + esc(lessonShortName(cur.n)) + "» — он открыт";
+  } else if (cur) {
+    var what = ["лекция", "тест", "распевки", "песня"][cur.step];
+    line = "Сегодня — " + what + " по теме «" + esc(lessonShortName(cur.n)) + "».";
+  } else {
+    var anyDone = false, lastOpen = 0;
+    for (var k = 1; k <= TOTAL_LESSONS; k++) if (lessonUnlocked(k)) { lastOpen = k; if (lessonStatus(k) === "completed") anyDone = true; }
+    line = !anyDone ? "Уроки откроются после первого занятия"
+      : lastOpen >= TOTAL_LESSONS ? "Все уроки пройдены 🎉" : "Новый урок откроется после занятия";
   }
-  var arrow = act ? '<svg class="cg-arr" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "";
   return '<div class="courses-title">' + title + "</div>" +
-    (act ? '<button type="button" class="cg-next"' + act + ">" : '<div class="cg-next cg-static">') +
-      "<span>" + line + "</span>" + arrow +
-    (act ? "</button>" : "</div>");
+    '<div class="ls-sub">' + line + "</div>";
+}
+
+function coursesHeroHtml(cur) {
+  if (!cur) return "";
+  var n = cur.n;
+  var isOpen = LESSON && n === (LESSON.id || 1);
+  var sub = "";
+  var pl = isOpen ? LESSON : planForLesson(n);
+  if (pl && pl.stepSubtitles && cur.step < 4) sub = String(pl.stepSubtitles[LS_STEP_KEYS[cur.step]] || "");
+  if (sub.length > 18) sub = "";
+  var chip = sub ? '<span class="ls-chip">' + lsSvg(/мин/.test(sub) ? LS_ICO_CLOCK : LS_ICO_LIST, 14) + esc(sub) + "</span>" : "";
+  var steps = LS_STEP_KEYS.map(function (k, i) {
+    var st = cur.flags[k] ? "done" : i === cur.step ? "now" : "next";
+    return '<div class="ls-step ' + st + '"><span class="ls-step-dot">' + lsSvg(st === "done" ? LS_ICO_CHECK : LS_STEP_ICONS[i], 20) + "</span>" +
+      '<span class="ls-step-l">' + LS_STEP_LABELS[i] + "</span></div>";
+  }).join("");
+  var fill = Math.max(0, Math.min(3, cur.step)) / 3 * 75;
+  var btn = cur.step === 0 ? (cur.flags.lecture ? "Продолжить лекцию" : "Начать урок")
+    : cur.step === 1 ? "Пройти тест" : cur.step === 2 ? "Продолжить распевки" : "Перейти к песне";
+  return '<div class="ls-hero"><div class="ls-hero-in">' +
+      '<div class="ls-hero-top">' +
+        '<span class="ls-hero-ic">' + lsSvg(LS_TOPIC_ICONS[n - 1] || LS_TOPIC_ICONS[0], 28) + "</span>" +
+        '<span class="ls-hero-tx"><span class="ls-kicker">Сейчас · урок ' + n + '</span><span class="ls-hero-name">' + esc(lessonShortName(n)) + "</span></span>" +
+        chip +
+      "</div>" +
+      '<div class="ls-steps"><span class="ls-line"></span><span class="ls-line ls-line-on" style="width:' + fill + '%"></span>' + steps + "</div>" +
+      '<button type="button" class="ls-go" data-act="courses-continue" data-lesson-num="' + n + '">' + btn + "</button>" +
+    "</div></div>";
+}
+
+function coursesTileHtml(n, cur, pend) {
+  var unlocked = lessonUnlocked(n);
+  var f = lessonStepFlags(n), cnt = 0;
+  LS_STEP_KEYS.forEach(function (k) { if (f[k]) cnt++; });
+  var current = cur && cur.n === n;
+  var nextT = cur && !current && unlocked === false && n === cur.n + 1;
+  var st = !unlocked ? "locked" : cnt === 4 ? "done" : current || cnt > 0 ? "now" : "open";
+  var review = st === "done" && pend.indexOf(n) !== -1;
+  var cls = "ls-tile ls-" + st + (current ? " ls-current" : "") + (nextT ? " ls-nextt" : "") + (review ? " ls-review" : "");
+  var badge = st === "locked" ? '<span class="ls-badge-lock">' + lsSvg(LS_ICO_LOCK, 16) + "</span>"
+    : review ? '<span class="ls-badge ls-badge-hw">' + lsSvg(LS_ICO_CLOCK, 12) + "ДЗ</span>"
+    : st === "done" ? '<span class="ls-badge ls-badge-ok">' + lsSvg(LS_ICO_CHECK, 13) + "</span>"
+    : st === "now" ? '<span class="ls-badge ls-badge-cnt">' + cnt + " / 4</span>" : "";
+  var status = review ? "ДЗ на проверке" : st === "done" ? "Пройдено" : current ? "Идёт сейчас"
+    : st === "now" ? "В процессе" : st === "open" ? "Открыт" : nextT ? "Следующая тема" : "Закрыто";
+  var segs = "";
+  for (var i = 0; i < 4; i++) segs += '<span class="' + (i < cnt ? "on" : "") + '"></span>';
+  var isOpenLesson = LESSON && n === (LESSON.id || 1);
+  var act = !unlocked ? "" : isOpenLesson ? ' data-act="open-lesson"' : ' data-act="open-lesson-num" data-lesson-num="' + n + '"';
+  var filt = st === "done" ? "done" : (st === "now" ? "progress" : "");
+  return '<div class="ls-ring" data-f="' + filt + '"><' + (unlocked ? 'button type="button"' : "div") + ' class="' + cls + '"' + act + ">" +
+      '<div class="ls-tile-top"><span class="ls-tile-ic">' + lsSvg(LS_TOPIC_ICONS[n - 1] || LS_TOPIC_ICONS[0], 22) + "</span>" + badge + "</div>" +
+      '<span class="ls-num">Урок ' + n + "</span>" +
+      '<span class="ls-name">' + esc(lessonShortName(n)) + "</span>" +
+      '<span class="ls-st">' + status + "</span>" +
+      '<span class="ls-segs">' + segs + "</span>" +
+    "</" + (unlocked ? "button" : "div") + "></div>";
+}
+
+function coursesSectionsHtml(cur) {
+  var pend = state.pendingHwLessons || [];
+  var groups = {}, order = [];
+  for (var n = 1; n <= TOTAL_LESSONS; n++) {
+    var lv = lessonLevel(n);
+    if (!groups[lv]) { groups[lv] = []; order.push(lv); }
+    groups[lv].push(n);
+  }
+  return order.map(function (lv) {
+    var list = groups[lv], done = 0;
+    list.forEach(function (n) { if (lessonUnlocked(n) && lessonStatus(n) === "completed") done++; });
+    return '<section class="ls-sec">' +
+      '<div class="ls-sec-h"><span>' + esc(LS_LEVEL_TITLES[lv] || ("Ступень " + lv)) + '</span><span class="' + (done ? "on" : "") + '">' + done + " из " + list.length + "</span></div>" +
+      '<div class="ls-grid">' + list.map(function (n) { return coursesTileHtml(n, cur, pend); }).join("") + "</div>" +
+    "</section>";
+  }).join("");
+}
+
+/* Переключатель «Все темы / В процессе / Пройдено» — без перерисовки экрана:
+   плашка плавно едет, плитки прячутся классом, скролл не сбрасывается. */
+function coursesApplyFilter(f) {
+  var root = app.querySelector(".ls-root");
+  if (!root) return;
+  state.coursesFilter = f || null;
+  root.setAttribute("data-filter", f || "all");
+  var idx = f === "progress" ? 1 : f === "done" ? 2 : 0;
+  var pill = root.querySelector(".ls-seg-pill");
+  if (pill) pill.style.transform = "translateX(" + (idx * 100) + "%)";
+  Array.prototype.forEach.call(root.querySelectorAll(".ls-seg button"), function (b, i) { b.classList.toggle("on", i === idx); });
+  var any = false;
+  Array.prototype.forEach.call(root.querySelectorAll(".ls-sec"), function (sec) {
+    var vis = 0;
+    Array.prototype.forEach.call(sec.querySelectorAll(".ls-ring"), function (t) {
+      var show = !f || t.getAttribute("data-f") === f;
+      t.hidden = !show; if (show) vis++;
+    });
+    sec.hidden = !vis; if (vis) any = true;
+  });
+  var empty = root.querySelector(".ls-empty");
+  if (empty) {
+    empty.hidden = any;
+    empty.textContent = f === "progress" ? "Пока нет начатых тем — начни любую открытую" : "Здесь появятся темы, которые ты пройдёшь полностью";
+  }
 }
 
 function renderCourses() {
   loadStudentPublicData(); // подтягивает unlockedLessons/progressByLesson для разблокировки
   loadLessonPlans();       // уроки 2+ живут в планах, нужны не только на админ-экранах
-  var stats = lessonStats();
-  // 20.11 (Николай): кнопки «В работе / Завершено» убраны — всегда видны все уроки
-  state.coursesFilter = null;
-  var filter = null;
+  loadPendingHw();
+  var cur = coursesCurrent();
   var favCount = Object.keys(state.favorites || {}).length;
-
-  var roadmapInner = roadmapScrollHtml(filter);
-  var roadmapBody = roadmapInner
-    ? '<div class="roadmap-scroll">' + roadmapInner + "</div>"
-    : '<div class="courses-empty">' +
-        (filter === "inProgress"
-          ? "Пока нет незавершённых уроков — начни любой открытый урок"
-          : "Здесь появятся уроки, которые ты закончишь полностью") +
-      "</div>";
+  var f = state.coursesFilter === "progress" || state.coursesFilter === "done" ? state.coursesFilter : null;
 
   app.innerHTML =
-    '<div class="courses-head">' +
-      coursesGreetHtml() +
-      '<button class="fav-warmups-btn" data-act="go-favorites">' +
-        SVG.star(true) +
-        '<span>Избранные распевки</span>' +
-        '<span class="fav-warmups-count">' + favCount + "</span>" +
+    '<div class="ls-root" data-filter="all">' +
+      '<div class="courses-head">' + coursesGreetHtml(cur) + "</div>" +
+      '<div class="ls-seg" role="tablist"><span class="ls-seg-pill"></span>' +
+        '<button type="button" class="on" data-act="courses-filter" data-f="">Все темы</button>' +
+        '<button type="button" data-act="courses-filter" data-f="progress">В процессе</button>' +
+        '<button type="button" data-act="courses-filter" data-f="done">Пройдено</button>' +
+      "</div>" +
+      coursesHeroHtml(cur) +
+      '<button type="button" class="ls-fav" data-act="go-favorites">' +
+        '<span class="ls-fav-ic">' + SVG.star(true) + "</span>" +
+        "<span>Избранные распевки</span>" +
+        '<span class="ls-fav-n">' + favCount + "</span>" +
       "</button>" +
-    "</div>" +
-
-    '<div class="roadmap-wrap' + (roadmapCollapsed() ? " collapsed" : "") + '">' +
-      '<button class="roadmap-toggle" data-act="toggle-roadmap">' +
-        '<span>Дорожная карта урока</span>' +
-        '<svg class="roadmap-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-      "</button>" +
-      '<div class="roadmap-collapse"><div class="roadmap-collapse-inner">' + roadmapBody + "</div></div>" +
-    "</div>" +
-    lessonsGridHtml();
+      coursesSectionsHtml(cur) +
+      '<div class="ls-empty" hidden></div>' +
+    "</div>";
   wireActs();
+  if (f) {
+    var pill = app.querySelector(".ls-seg-pill");
+    if (pill) { pill.style.transition = "none"; coursesApplyFilter(f); pill.offsetWidth; pill.style.transition = ""; }
+  }
 }
 
 /* ---------- избранные распевки: тот же плеер урока + снятие звезды с undo (1:1 по макету) ---------- */
@@ -4297,7 +4436,7 @@ function loadLessonPlans() {
         var pl = planForLesson(want);
         if (pl) { switchToLesson(want, pl); return; }
       }
-      if (state.screen === "admin-plans" || state.screen === "admin-plan") render();
+      if (state.screen === "admin-plans" || state.screen === "admin-plan" || state.screen === "courses") render();
     })
     .catch(function () {
       lessonPlansLoading = false;
@@ -6821,6 +6960,12 @@ var ACTS = {
   "filter-inprogress": function () { state.coursesFilter = state.coursesFilter === "inProgress" ? null : "inProgress"; render(); },
   "filter-completed": function () { state.coursesFilter = state.coursesFilter === "completed" ? null : "completed"; render(); },
   "go-favorites": function () { go("favorites"); },
+  "courses-filter": function (el) { coursesApplyFilter(el.getAttribute("data-f") || null); },
+  "courses-continue": function (el) {
+    var n = parseInt(el.getAttribute("data-lesson-num"), 10) || 1;
+    if (!(LESSON && n === (LESSON.id || 1))) openLessonByNumber(n);
+    if (LESSON && n === (LESSON.id || 1)) go(firstIncompleteStepScreen());
+  },
   "admin-hub-students": function () { go("admin-students"); },
   "admin-hub-birthdays": function () { go("admin-birthdays"); },
   "admin-hub-today": function () { state.adminToday = null; go("admin-today"); },

@@ -103,6 +103,28 @@ async function rememberMessage(messageId, tagKey) {
 }
 
 export default async function handler(req) {
+  /* 15.12: GET — номера уроков, где у ученика есть ДЗ, ещё не проверенное
+     Николаем (для бейджа «ДЗ на проверке» на плитках «Уроков»). Ученик
+     определяется только по подписи Telegram или своему токену — чужое не видно. */
+  if (req.method === "GET") {
+    try {
+      var url = new URL(req.url);
+      var tok = (url.searchParams.get("token") || "").trim().toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(tok)) tok = "";
+      var vid = await verifyInitData(req.headers.get("x-tg-init-data") || "").catch(function () { return null; });
+      var keys = [];
+      if (vid) keys.push("tg:" + vid);
+      if (tok) keys.push("code:" + tok);
+      var sqlG = db();
+      if (!keys.length || !sqlG) return json({ ok: true, pending: [] });
+      await ensureHw(sqlG);
+      var rows = await sqlG`SELECT DISTINCT lesson_no FROM hw_items WHERE skey = ANY(${keys}) AND status = 'new' AND lesson_no <> ''`;
+      var pending = rows.map(function (r) { return parseInt(r.lesson_no, 10); }).filter(function (n) { return n > 0; });
+      return json({ ok: true, pending: pending });
+    } catch (e) {
+      return json({ ok: true, pending: [] });
+    }
+  }
   if (req.method !== "POST") {
     return json({ ok: false, error: "Method not allowed" }, 405);
   }
