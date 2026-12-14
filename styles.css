@@ -1631,22 +1631,23 @@ html:not(.dark) .ls-review .ls-st { color: oklch(45% 0.09 235); }
 .fav-tr-sub { margin: 0 4px 6px; }
 .fav-tr-item + .fav-tr-item { margin-top: 12px; }
 
-/* 15.12 (Николай): по периметру дизайнерских рамок («Сейчас» в «Уроках» и
+/* 15.12 (Николай): свечение на 20% тише и в 3 раза медленнее — почти незаметное.
+   По периметру дизайнерских рамок («Сейчас» в «Уроках» и
    плитка текущего урока) медленно бежит мягкое свечение — приглушённые
    розовый и сиреневый. Тонкий светлый блик по самой рамке + размытый ореол. */
 @property --ls-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .ls-hero, .ls-ring:has(.ls-current) { position: relative; isolation: isolate; }
 .ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after {
   content: ""; position: absolute; border-radius: inherit; pointer-events: none;
-  background: conic-gradient(from var(--ls-a), transparent 0deg, oklch(66% 0.12 12 / .95) 50deg, oklch(62% 0.11 330) 95deg, oklch(60% 0.1 295 / .9) 135deg, transparent 185deg, transparent 360deg);
-  animation: lsGlow 9s linear infinite;
+  background: conic-gradient(from var(--ls-a), transparent 0deg, oklch(66% 0.12 12 / .25) 30deg, oklch(66% 0.12 12 / .8) 70deg, oklch(62% 0.11 330 / .85) 110deg, oklch(60% 0.1 295 / .75) 150deg, oklch(60% 0.1 295 / .25) 190deg, transparent 230deg, transparent 360deg);
+  animation: lsGlow 27s linear infinite;
 }
 .ls-hero::before, .ls-ring:has(.ls-current)::before { inset: 0; padding: 1.5px; z-index: 1;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.ls-hero::after, .ls-ring:has(.ls-current)::after { inset: -3px; z-index: -1; filter: blur(14px); opacity: .55; }
-.ls-ring:has(.ls-current)::after { filter: blur(10px); opacity: .45; }
-.ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation-duration: 11s; animation-delay: -4s; }
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: .8; }
+.ls-hero::after, .ls-ring:has(.ls-current)::after { inset: -3px; z-index: -1; filter: blur(16px); opacity: .44; }
+.ls-ring:has(.ls-current)::after { filter: blur(12px); opacity: .36; }
+.ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation-duration: 33s; animation-delay: -12s; }
 @keyframes lsGlow { to { --ls-a: 360deg; } }
 @media (prefers-reduced-motion: reduce) {
   .ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation: none; --ls-a: 40deg; }
