@@ -6,7 +6,7 @@
 import { json, isAdminReq, verifiedTgId } from "./_db.js";
 export const config = { runtime: "edge" };
 var BOT = "https://vocal-bot.vercel.app/api/";
-var PATHS = { app_admin: 1, app_book: 1, studio_sync: 1, app_extra: 1 };
+var PATHS = { app_admin: 1, app_book: 1, studio_sync: 1, app_extra: 1, slots: 1 };
 function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
 async function hmac(key, msg) {
   var k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -25,6 +25,25 @@ export default async function handler(req) {
   if (!PATHS[path]) return json({ ok: false, e: "path" }, 404);
   var token = process.env.TELEGRAM_BOT_TOKEN, admin = process.env.ADMIN_CHAT_ID;
   if (!token) return json({ ok: false, e: "Бот не настроен" }, 500);
+  /* 14.12 (Коля): «Свободные окна» на странице-ссылке nikolaisept.vercel.app — то же свободное
+     время, что видит новый клиент в приложении (как «Пробный режим»), но без входа.
+     Отдаём только дни и время начала, без имён и занятых уроков. Записывает уже приложение. */
+  if (path === "slots") {
+    var cors = { "content-type": "application/json", "access-control-allow-origin": "*", "cache-control": "public, max-age=60, s-maxage=60" };
+    if (req.method === "OPTIONS") return new Response("", { status: 204, headers: Object.assign({ "access-control-allow-methods": "GET", "access-control-allow-headers": "content-type" }, cors) });
+    if (req.method !== "GET") return new Response(JSON.stringify({ ok: false }), { status: 405, headers: cors });
+    try {
+      var sr = await fetch(BOT + "app_book", { headers: { "X-Tg-Init-Data": await sign({ id: 1, first_name: "Новый клиент" }, token) } });
+      var sd = await sr.json();
+      if (!sd || !sd.ok) return new Response(JSON.stringify({ ok: false }), { status: 502, headers: cors });
+      var days = (sd.days || []).map(function (d) {
+        return { day: d.day, starts: (d.starts || []).filter(function (m) { return typeof m === "number"; }), best: (d.best || []).filter(function (m) { return typeof m === "number"; }) };
+      }).filter(function (d) { return d.starts.length; });
+      return new Response(JSON.stringify({ ok: true, days: days, teacherOffset: sd.teacherOffset || 5 }), { headers: cors });
+    } catch (e) {
+      return new Response(JSON.stringify({ ok: false }), { status: 502, headers: cors });
+    }
+  }
   var uid = null;
   if (await isAdminReq(req)) uid = String(admin);
   else uid = await verifiedTgId(req);

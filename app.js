@@ -2699,6 +2699,23 @@ function bkOffsetH() { return -new Date().getTimezoneOffset() / 60; }
 function bkLocal(m, teacherOff) { return m + Math.round((bkOffsetH() - (teacherOff || 5)) * 60); }
 function bkHM(m) { m = ((m % 1440) + 1440) % 1440; return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2); }
 function bkDate(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+/* 14.12 (Коля): «Свободные окна» на nikolaisept.vercel.app. Ученик выбирает время на сайте,
+   кнопка «Записаться» открывает приложение со start_param «book_ГГГГММДД_минуты» (время Николая).
+   Здесь сразу открываем запись с этим временем; новичок дальше платит за пробный, как обычно. */
+function linkBookParam() {
+  var sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+  if (!sp) { try { var q = new URLSearchParams(location.search); sp = q.get("startapp") || q.get("tgWebAppStartParam") || ""; } catch (e) {} }
+  var m = /^book_(\d{4})(\d{2})(\d{2})_(\d{1,4})$/.exec(String(sp));
+  return m ? { day: m[1] + "-" + m[2] + "-" + m[3], start: +m[4] } : null;
+}
+function openBookingFromLink() {
+  var bp = linkBookParam();
+  if (!bp || state.isAdmin) return false;
+  openBooking();
+  state.bookDay = bp.day; state.bookStart = bp.start; state._bookPicked = true; state._bookFromLink = true;
+  render();
+  return true;
+}
 function openBooking() {
   state.book = null; state.bookDay = null; state.bookStart = null; state.bookErr = ""; state.bookMove = false; state.bookDone = null; state._bookPicked = false;
   go("book");
@@ -2717,6 +2734,10 @@ function loadBook() {
 function submitAppBooking() {
   var b = state.book;
   if (!b || state.bookStart == null || state._bookSending) return;
+  if (window.GUEST_ON && tg && typeof tg.requestWriteAccess === "function" && !state._askedWrite) {
+    state._askedWrite = true;
+    try { tg.requestWriteAccess(function () { submitAppBooking(); }); return; } catch (e) {}
+  }
   state._bookSending = true; state.bookErr = ""; render();
   fetch(BOOK_API, { method: "POST", headers: { "content-type": "application/json", "x-tg-init-data": (tg && tg.initData) || "" },
     body: JSON.stringify({ day: state.bookDay, start: state.bookStart, tzOffset: bkOffsetH(), move: !!state.bookMove }) })
@@ -2874,6 +2895,14 @@ function renderBook() {
       });
     });
     if (state.bookStart == null && !state._bookPicked) { state.bookDay = quick[0].day; state.bookStart = quick[0].start; }
+    if (state._bookFromLink) {
+      state._bookFromLink = false;
+      var lk = days.filter(function (d) { return d.day === state.bookDay; })[0];
+      if (!lk || lk.starts.indexOf(state.bookStart) === -1) {
+        state.bookStart = null;
+        state.bookErr = "Это время уже заняли, пока ты переходил(а) с сайта. Выбери другое — вот свободное.";
+      }
+    }
     if (!state.bookDay || !days.some(function (d) { return d.day === state.bookDay; })) state.bookDay = days[0].day;
     var isOn = function (q) { return state.bookDay === q.day && state.bookStart === q.start; };
     var q0 = quick[0], on0 = isOn(q0);
@@ -7062,7 +7091,7 @@ fetch("data/lesson-01.json")
       state.chatId = u.id || state.chatId;
       if (!state.tgId) state.tgId = u.username ? "@" + u.username : String(u.id || "");
     }
-    render();
+    if (!openBookingFromLink()) render();
   })
   .catch(function () {
     app.innerHTML = '<div style="padding:40px 24px;text-align:center;color:oklch(60% 0.13 38);font-weight:600;">Не удалось загрузить данные урока.<br>Проверь соединение и открой заново.</div>';
