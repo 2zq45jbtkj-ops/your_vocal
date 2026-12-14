@@ -1668,7 +1668,10 @@ button.ls-tile:active { transform: scale(.97); }
   0%, 100% { border-color: oklch(57.2% 0.115 43.1); box-shadow: 0 0 0 5px oklch(57.2% 0.115 43.1 / .16), 0 0 0 0 oklch(70% 0.11 45 / 0), inset 0 0 0 0 oklch(70% 0.11 45 / 0); }
   50% { border-color: oklch(72% 0.1 46); box-shadow: 0 0 0 5px oklch(57.2% 0.115 43.1 / .16), 0 0 8px 1px oklch(70% 0.11 45 / .55), inset 0 0 6px 0 oklch(70% 0.11 45 / .35); }
 }
-@media (prefers-reduced-motion: reduce) { .ls-step.now .ls-step-dot { animation: none; } }
+/* подпись текущего шага светлеет в такт с окантовкой */
+.ls-step.now .ls-step-l { animation: lsStepLabel 3.2s ease-in-out infinite; }
+@keyframes lsStepLabel { 0%, 100% { color: oklch(57.2% 0.115 43.1); text-shadow: 0 0 0 transparent; } 50% { color: oklch(72% 0.1 46); text-shadow: 0 0 8px oklch(70% 0.11 45 / .35); } }
+@media (prefers-reduced-motion: reduce) { .ls-step.now .ls-step-dot, .ls-step.now .ls-step-l { animation: none; } }
 
 /* 15.12: распевка спета сегодня — галочка в углу строки «Избранного» (без свечения) */
 .tr-done-badge { position: absolute; top: -6px; left: -6px; z-index: 2; width: 23.3px; height: 23.3px; border-radius: 50%;
