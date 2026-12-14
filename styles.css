@@ -1652,3 +1652,12 @@ html:not(.dark) .ls-review .ls-st { color: oklch(45% 0.09 235); }
 @media (prefers-reduced-motion: reduce) {
   .ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation: none; --ls-a: 40deg; }
 }
+
+/* 15.12 (Николай): текущий шаг на карточке «Сейчас» мягко подсвечен и
+   медленно «дышит» — ореол плавно расходится и затихает. */
+.ls-step.now .ls-step-dot { animation: lsStepPulse 3.2s ease-in-out infinite; }
+@keyframes lsStepPulse {
+  0%, 100% { box-shadow: 0 0 0 4px oklch(57.2% 0.115 43.1 / .16), 0 0 10px 0 oklch(57.2% 0.115 43.1 / .18); }
+  50% { box-shadow: 0 0 0 9px oklch(57.2% 0.115 43.1 / .07), 0 0 22px 4px oklch(57.2% 0.115 43.1 / .32); }
+}
+@media (prefers-reduced-motion: reduce) { .ls-step.now .ls-step-dot { animation: none; } }
