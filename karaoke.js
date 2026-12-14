@@ -1523,7 +1523,7 @@ function renderAdminKaraokeSongs() {
         var sub = [s.music && s.music.url ? "минус ✓" : "нет минуса", n ? "текст ✓" : "нет текста", n ? "размечено " + Math.min(m, n) + " из " + n : ""].filter(Boolean).join(" · ");
         var cu = trkCoverUrl(s);
         return '<div class="lesson-card" data-kadm-song="' + k + '">' +
-          (cu ? '<div class="lesson-dot kadm-cov"><img src="' + esc(cu) + '" alt=""></div>' : '<div class="lesson-dot" style="background:oklch(60% 0.13 38);">♪</div>') +
+          (cu ? '<div class="lesson-dot kadm-cov"><img src="' + esc(cu) + '" alt=""></div>' : '<div class="lesson-dot" style="background:oklch(57.2% 0.115 43.1);">♪</div>') +
           '<div class="lesson-body"><div class="lesson-name">' + esc(s.title || "Песня") + (s.artist ? " · " + esc(s.artist) : "") + '</div><div class="lesson-sub">' + esc(sub) + "</div></div>" + SVG.chevronRight + "</div>";
       }).join("") +
       '<button class="cta" data-kadm="new" style="margin-top:6px;">+ Новая песня</button>';

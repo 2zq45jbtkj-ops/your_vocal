@@ -894,7 +894,7 @@
         if (u.trial_clicks) tags.push('<span class="gd-tag hot">Нажал «Записаться»' + (u.trial_clicks > 1 ? " ×" + u.trial_clicks : "") + "</span>");
         if (u.is_owner) tags.push('<span class="gd-tag">это ты</span>');
         return '<div class="lesson-card gd-guest" data-gd-open="' + i + '">' +
-          '<div class="lesson-dot" style="background:oklch(60% 0.13 38);">' + esc(guestName(u)[0] || "?") + "</div>" +
+          '<div class="lesson-dot" style="background:oklch(57.2% 0.115 43.1);">' + esc(guestName(u)[0] || "?") + "</div>" +
           '<div style="flex:1;min-width:0;">' +
             '<div class="lesson-title">' + esc(guestName(u)) + " " + userLink(u) + "</div>" +
             '<div class="lesson-sub">' + esc(fmtWhen(u.last_at)) + " · разделов " + ex + " из 7 · " + fmtDur(Number(u.total_ms) || 0) + " · нажатий " + (u.taps || 0) + (u.visits > 1 ? " · заходов " + u.visits : "") + "</div>" +

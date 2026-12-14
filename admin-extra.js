@@ -305,7 +305,7 @@
         : "Твои уроки (" + ls.map(function (l) { return dm(l.day) + " в " + l.at; }).join(", ") + ") сняты и вернулись на баланс.") +
         " Выбери новое время — срок абонемента тоже сдвинулся на " + days(v.days) + "."
       : "В эти дни уроков не будет. Срок абонемента сдвинулся на " + days(v.days) + ".";
-    return '<div class="cab-card" style="margin:0 0 14px;border:1px solid oklch(60% 0.13 38 / .35);">' +
+    return '<div class="cab-card" style="margin:0 0 14px;border:1px solid oklch(57.2% 0.115 43.1 / .35);">' +
       '<div style="display:flex;gap:10px;align-items:flex-start;">' + WARN_ICO +
         '<div style="flex:1;"><div style="font:700 15px Manrope,sans-serif;">Николай не работает ' + esc(v.words) + "</div>" +
         '<div class="lesson-sub" style="margin-top:4px;line-height:1.45;">Причина: ' + esc(v.reason) + ".<br>" + esc(txt) + "</div></div></div>" +

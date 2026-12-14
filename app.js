@@ -1365,7 +1365,7 @@ function renderWheel(metrics) {
   var dataPoly = '<polygon points="' + ptStr(function (m) { return m.score / 10; }) + '" fill="oklch(56% 0.09 235 / 0.35)" stroke="oklch(56% 0.09 235)" stroke-width="2"></polygon>';
   var dots = metrics.map(function (m, i) {
     var a = angleFor(i), r = (m.score / 10) * R;
-    return '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="2.6" fill="oklch(60% 0.13 38)"></circle>';
+    return '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="2.6" fill="oklch(57.2% 0.115 43.1)"></circle>';
   }).join("");
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">' + rings + axes + dataPoly + dots + "</svg>";
 }
@@ -3294,7 +3294,7 @@ function buildCalendarCells(vy, vm, selectedDate) {
     if (isSelected) { bg = "var(--blue)"; color = "var(--white-text)"; shadow = "3px 3px 6px oklch(var(--sh-base)/0.35)"; }
     else if (isPast || isDayOff) { bg = "var(--bg)"; color = "var(--locked)"; shadow = "none"; }
     else if (isBusy) { bg = "oklch(88% 0.05 38)"; color = "oklch(45% 0.1 38)"; shadow = "3px 3px 6px oklch(var(--sh-base)/0.28), -3px -3px 6px oklch(var(--sh-hi-base)/0.75)"; }
-    var ring = (isToday && !isSelected) ? "box-shadow:0 0 0 2px oklch(60% 0.13 38 / 0.55);" : "";
+    var ring = (isToday && !isSelected) ? "box-shadow:0 0 0 2px oklch(57.2% 0.115 43.1 / 0.55);" : "";
     cells.push({
       num: d, dateStr: dateStr, clickable: clickable,
       style: "aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 13px Manrope,sans-serif;background:" + bg + ";color:" + color + ";box-shadow:" + shadow + ";" + ring + "cursor:" + (clickable ? "pointer" : "default") + ";"
@@ -3356,7 +3356,7 @@ function renderQuestions() {
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px 6px;margin-top:8px;">' + cellsHtml + "</div>" +
       '<div style="margin-top:20px;display:flex;gap:16px;font:500 11.5px Inter,sans-serif;color:var(--gray);">' +
         '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(56% 0.09 235);display:inline-block;"></span>свободный день</div>' +
-        '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(60% 0.13 38);display:inline-block;"></span>уже есть уроки</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(57.2% 0.115 43.1);display:inline-block;"></span>уже есть уроки</div>' +
       "</div>" +
       (state.calConfigured
         ? ""
@@ -4310,7 +4310,7 @@ function renderAdminWeek() {
       head += '<div style="text-align:center;font-size:11px;color:var(--gray);padding-bottom:4px;">' + ADM_DAYS[i] +
         '<div style="font-size:15px;font-weight:700;color:' + (isT ? 'var(--terra)' : 'var(--ink)') + ';">' + dd.getUTCDate() + '</div></div>';
       var evs = d.events.filter(function (e) { return e.day === iso; });
-      cols += '<div class="admw-col" data-day="' + iso + '" style="position:relative;height:' + gh + 'px;border-left:1px solid var(--line);' + (isT ? 'background:oklch(60% 0.13 38 / .06);' : '') + (mv ? 'background:oklch(60% 0.13 38 / .05);cursor:crosshair;' : '') + '">' +
+      cols += '<div class="admw-col" data-day="' + iso + '" style="position:relative;height:' + gh + 'px;border-left:1px solid var(--line);' + (isT ? 'background:oklch(57.2% 0.115 43.1 / .06);' : '') + (mv ? 'background:oklch(57.2% 0.115 43.1 / .05);cursor:crosshair;' : '') + '">' +
         evs.map(function (e) {
           var k = ADM_KIND[e.kind] || ADM_KIND.mine, top = (e.start - H0) * PX, h = Math.max(14, (e.end - e.start) * PX - 2);
           var border = (e.kind === "life" || e.kind === "block") ? 'border:1px dashed var(--line);' : e.kind === "trial" ? 'border:1px solid oklch(78% 0.12 80 / .7);' : '';
@@ -4333,7 +4333,7 @@ function renderAdminWeek() {
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bgmuted);vertical-align:-1px;margin-right:4px"></i>студия</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid oklch(78% 0.12 80);vertical-align:-1px;margin-right:4px"></i>пробный</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px dashed var(--gray);vertical-align:-1px;margin-right:4px"></i>личное · закрыто</span></div>';
-    var banner = mv ? '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:oklch(60% 0.13 38 / .12);border:1px solid oklch(60% 0.13 38 / .35);">' +
+    var banner = mv ? '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:oklch(57.2% 0.115 43.1 / .12);border:1px solid oklch(57.2% 0.115 43.1 / .35);">' +
       '<div style="flex:1;font-size:13px;line-height:1.3;"><b>Перенос: ' + esc(mv.name || "") + '</b><br><span style="color:var(--gray)">Нажми на новое место в сетке — время округлю до 15 минут</span></div>' +
       '<button class="filter-btn" id="admw-mv-x">Отмена</button></div>' : '';
     body = banner + nav +
@@ -4943,7 +4943,7 @@ function renderDock() {
   var html = '<div class="dock"><div class="dock-pill"></div>';
   items.forEach(function (it) {
     var active = activeTab === it.screen;
-    var color = active ? "oklch(60% 0.13 38)" : "var(--gray)";
+    var color = active ? "oklch(57.2% 0.115 43.1)" : "var(--gray)";
     html += '<button class="dock-item' + (active ? " active" : "") + '" data-act="' + it.act + '">' +
       (it.badge || "") + it.icon(color) + "<span>" + it.label + "</span></button>";
   });
@@ -5151,14 +5151,14 @@ function renderLessonHome() {
       '<div class="lesson-progress-bar"><div style="width:' + pct + '%;"></div></div>' +
     "</div>" +
     '<div class="stepper">' +
-      stepRow({ act: "go-lecture", dotBg: "oklch(60% 0.13 38)", icon: SVG.stepCheck, name: "Лекция «" + esc(LESSON.title) + "»", sub: subs.lecture }) +
-      stepRow({ act: "go-quiz", dotBg: s.quizDone ? "oklch(60% 0.13 38)" : "oklch(56% 0.09 235)", icon: s.quizDone ? SVG.stepCheck : SVG.doc, name: "Тест", sub: s.quizDone ? "Пройден · " + s.quizScore + "/" + quizQuestions().length : subs.quiz }) +
+      stepRow({ act: "go-lecture", dotBg: "oklch(57.2% 0.115 43.1)", icon: SVG.stepCheck, name: "Лекция «" + esc(LESSON.title) + "»", sub: subs.lecture }) +
+      stepRow({ act: "go-quiz", dotBg: s.quizDone ? "oklch(57.2% 0.115 43.1)" : "oklch(56% 0.09 235)", icon: s.quizDone ? SVG.stepCheck : SVG.doc, name: "Тест", sub: s.quizDone ? "Пройден · " + s.quizScore + "/" + quizQuestions().length : subs.quiz }) +
       stepRow({ act: "go-warmups", locked: false, lockedText: false,
-        dotBg: s.warmupsDone ? "oklch(60% 0.13 38)" : (s.quizDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
+        dotBg: s.warmupsDone ? "oklch(57.2% 0.115 43.1)" : (s.quizDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
         icon: s.warmupsDone ? SVG.stepCheck : SVG.micIcon(s.quizDone ? "var(--white-text)" : "var(--locked)"),
         name: "Распевки «" + esc(LESSON.title) + "»", sub: subs.warmups }) +
       stepRow({ act: "go-song", locked: false, lockedText: false, last: true,
-        dotBg: s.songDone ? "oklch(60% 0.13 38)" : (s.warmupsDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
+        dotBg: s.songDone ? "oklch(57.2% 0.115 43.1)" : (s.warmupsDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
         icon: s.songDone ? SVG.stepCheck : SVG.notesIcon(s.warmupsDone ? "var(--white-text)" : "var(--locked)"),
         name: "Упражнение с песней", sub: subs.song }) +
     "</div>";
@@ -7390,5 +7390,5 @@ fetch("data/lesson-01.json")
     if (!openBookingFromLink() && !(window.openMentorFromLink && openMentorFromLink())) render();
   })
   .catch(function () {
-    app.innerHTML = '<div style="padding:40px 24px;text-align:center;color:oklch(60% 0.13 38);font-weight:600;">Не удалось загрузить данные урока.<br>Проверь соединение и открой заново.</div>';
+    app.innerHTML = '<div style="padding:40px 24px;text-align:center;color:oklch(57.2% 0.115 43.1);font-weight:600;">Не удалось загрузить данные урока.<br>Проверь соединение и открой заново.</div>';
   });
