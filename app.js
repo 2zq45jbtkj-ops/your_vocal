@@ -3441,49 +3441,46 @@ function renderMore() {
   // «Тёмная тема»: бейдж/иконка нарочно инвертированы относительно текущей темы —
   // тёмный бейдж на светлом фоне, светлый бейдж на тёмном (наоборот, чем bgmuted/ink
   // обычно себя ведут), чтобы значок луны сразу читался как переключатель темы.
-  var darkRowIconBg = s.darkMode ? "oklch(90% 0.012 75)" : "oklch(34% 0.012 235)";
-  var darkRowIconColor = s.darkMode ? "oklch(28% 0.015 70)" : "oklch(92% 0.008 235)";
-  // «Уведомления»/«Написать в поддержку»: в тёмной теме — свои тёмные насыщенные
-  // бейджи вместо светлых пастельных, в светлой теме цвета как в дизайне, не трогаем.
-  var notifIconBg = s.darkMode ? "oklch(32% 0.06 235)" : "var(--soft-blue)";
-  var notifIconColor = s.darkMode ? "oklch(85% 0.04 235)" : "oklch(38% 0.06 235)";
-  var supportIconBg = s.darkMode ? "oklch(32% 0.08 38)" : "var(--soft-terra)";
-  var supportIconColor = s.darkMode ? "oklch(85% 0.06 38)" : "oklch(38% 0.1 38)";
+  // 15.12 (Николай): без «калейдоскопа» — все значки в одинаковых выпуклых
+  // плашках, только два фирменных цвета: голубой — настройки и сведения,
+  // терракота — действия (поддержка, сброс, админ).
+  var B = "var(--blue)", T = "var(--terra)";
+  var darkRowIconColor = B, notifIconColor = B, supportIconColor = T;
   var items = [
     {
       label: "Тёмная тема", isToggle: true, on: s.darkMode,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 9.5A6 6 0 016.5 2.5a6 6 0 108.5 6.9 6 6 0 01-1.5.1z" stroke="' + darkRowIconColor + '" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      iconBg: darkRowIconBg
+      iconBg: "var(--bg)"
     },
     {
       label: "Уведомления", isToggle: true, on: s.notifOn,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1a4 4 0 00-4 4v2.5L2.5 10h11L12 7.5V5a4 4 0 00-4-4z" stroke="' + notifIconColor + '" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.2 12.5a1.9 1.9 0 003.6 0" stroke="' + notifIconColor + '" stroke-width="1.4" stroke-linecap="round"/></svg>',
-      iconBg: notifIconBg
+      iconBg: "var(--bg)"
     },
     {
       label: "Написать в поддержку", isLink: true, support: true,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v8H5l-3 3V3z" stroke="' + supportIconColor + '" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      iconBg: supportIconBg
+      iconBg: "var(--bg)"
     },
     {
       label: "Правила и оферта", isLink: true, doc: "offer",
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="1.5" width="10" height="13" rx="1.5" stroke="var(--gray)" stroke-width="1.4"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3" stroke="var(--gray)" stroke-width="1.2" stroke-linecap="round"/></svg>',
-      iconBg: "var(--bgmuted)"
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="1.5" width="10" height="13" rx="1.5" stroke="' + B + '" stroke-width="1.4"/><path d="M5.5 5h5M5.5 8h5M5.5 11h3" stroke="' + B + '" stroke-width="1.2" stroke-linecap="round"/></svg>',
+      iconBg: "var(--bg)"
     },
     {
       label: "Политика конфиденциальности", isLink: true, doc: "privacy",
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4c0 3.6-2.3 6-5.5 7-3.2-1-5.5-3.4-5.5-7v-4L8 1.5z" stroke="var(--gray)" stroke-width="1.4" stroke-linejoin="round"/></svg>',
-      iconBg: "var(--bgmuted)"
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4c0 3.6-2.3 6-5.5 7-3.2-1-5.5-3.4-5.5-7v-4L8 1.5z" stroke="' + B + '" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+      iconBg: "var(--bg)"
     },
     {
       label: "О преподавателе", isLink: true, doc: "about",
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="var(--gray)" stroke-width="1.4"/><path d="M8 5.3v.1M7 7.3h1v3.5h1" stroke="var(--gray)" stroke-width="1.3" stroke-linecap="round"/></svg>',
-      iconBg: "var(--bgmuted)"
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="' + B + '" stroke-width="1.4"/><path d="M8 5.3v.1M7 7.3h1v3.5h1" stroke="' + B + '" stroke-width="1.3" stroke-linecap="round"/></svg>',
+      iconBg: "var(--bg)"
     },
     {
       label: "Сбросить и войти как другой ученик", danger: true, reset: true,
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3.5A1.5 1.5 0 002 3.5v9A1.5 1.5 0 003.5 14H6M10.5 11l3-3-3-3M13 8H6" stroke="oklch(53% 0.18 25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      iconBg: "var(--soft-red)"
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3.5A1.5 1.5 0 002 3.5v9A1.5 1.5 0 003.5 14H6M10.5 11l3-3-3-3M13 8H6" stroke="' + T + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      iconBg: "var(--bg)"
     }
   ];
   // Тест-драйв: никаких входов по коду (Николай, 20.11)
@@ -3494,13 +3491,13 @@ function renderMore() {
   if (readAdminKey() && !window.GUEST_ON) {
     items.push({
       label: "Админ", isLink: true, adminEntry: true,
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4c0 3.6-2.3 6-5.5 7-3.2-1-5.5-3.4-5.5-7v-4L8 1.5z" stroke="var(--gray)" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8l1.5 1.5L10.5 6" stroke="var(--terra)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-      iconBg: "var(--bgmuted)"
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4c0 3.6-2.3 6-5.5 7-3.2-1-5.5-3.4-5.5-7v-4L8 1.5z" stroke="' + B + '" stroke-width="1.4" stroke-linejoin="round"/><path d="M6 8l1.5 1.5L10.5 6" stroke="var(--terra)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      iconBg: "var(--bg)"
     });
     items.push({
       label: "Пробный режим", isLink: true, peekEntry: true,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 3.5h9M8 3.5v9.5" stroke="var(--terra)" stroke-width="2" stroke-linecap="round"/></svg>',
-      iconBg: "var(--bgmuted)"
+      iconBg: "var(--bg)"
     });
   }
 
@@ -3508,7 +3505,7 @@ function renderMore() {
     var right = item.isToggle
       ? '<div class="toggle-pill' + (item.on ? " on" : "") + '"><div class="toggle-dot"></div></div>'
       : (item.isLink ? SVG.chevronRight : "");
-    var color = item.danger ? "oklch(53% 0.18 25)" : "var(--ink)";
+    var color = item.danger ? "var(--terra)" : "var(--ink)";
     return (
       '<div class="more-item" data-more-idx="' + i + '">' +
         '<div class="more-item-icon" style="background:' + item.iconBg + ';">' + item.icon + "</div>" +
