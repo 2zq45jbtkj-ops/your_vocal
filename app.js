@@ -3479,7 +3479,7 @@ function renderMore() {
     },
     {
       label: "Сбросить и войти как другой ученик", danger: true, reset: true,
-      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3.5A1.5 1.5 0 002 3.5v9A1.5 1.5 0 003.5 14H6M10.5 11l3-3-3-3M13 8H6" stroke="' + T + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 2H3.5A1.5 1.5 0 002 3.5v9A1.5 1.5 0 003.5 14H6M10.5 11l3-3-3-3M13 8H6" stroke="oklch(58% 0.18 25)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
       iconBg: "var(--bg)"
     }
   ];
@@ -3505,7 +3505,7 @@ function renderMore() {
     var right = item.isToggle
       ? '<div class="toggle-pill' + (item.on ? " on" : "") + '"><div class="toggle-dot"></div></div>'
       : (item.isLink ? SVG.chevronRight : "");
-    var color = item.danger ? "var(--terra)" : "var(--ink)";
+    var color = item.danger ? "oklch(58% 0.18 25)" : "var(--ink)"; // выход — красным (15.12, Николай)
     return (
       '<div class="more-item" data-more-idx="' + i + '">' +
         '<div class="more-item-icon" style="background:' + item.iconBg + ';">' + item.icon + "</div>" +
