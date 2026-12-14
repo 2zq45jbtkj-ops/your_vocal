@@ -1187,17 +1187,18 @@ function renderCourses() {
   app.innerHTML =
     '<div class="ls-root" data-filter="all">' +
       '<div class="courses-head">' + coursesGreetHtml(cur) + "</div>" +
-      '<div class="ls-seg" role="tablist"><span class="ls-seg-pill"></span>' +
-        '<button type="button" class="on" data-act="courses-filter" data-f="">Все темы</button>' +
-        '<button type="button" data-act="courses-filter" data-f="progress">В процессе</button>' +
-        '<button type="button" data-act="courses-filter" data-f="done">Пройдено</button>' +
+      '<div class="ls-segrow">' +
+        '<div class="ls-seg" role="tablist"><span class="ls-seg-pill"></span>' +
+          '<button type="button" class="on" data-act="courses-filter" data-f="">Все темы</button>' +
+          '<button type="button" data-act="courses-filter" data-f="progress">В процессе</button>' +
+          '<button type="button" data-act="courses-filter" data-f="done">Пройдено</button>' +
+        "</div>" +
+        // 15.12: «Избранные распевки» — круглой кнопкой со звездой справа от переключателя
+        '<button type="button" class="ls-fav" data-act="go-favorites" aria-label="Избранные распевки: ' + favCount + '">' +
+          SVG.star(true) + (favCount ? '<span class="ls-fav-n">' + favCount + "</span>" : "") +
+        "</button>" +
       "</div>" +
       coursesHeroHtml(cur) +
-      '<button type="button" class="ls-fav" data-act="go-favorites">' +
-        '<span class="ls-fav-ic">' + SVG.star(true) + "</span>" +
-        "<span>Избранные распевки</span>" +
-        '<span class="ls-fav-n">' + favCount + "</span>" +
-      "</button>" +
       coursesSectionsHtml(cur) +
       '<div class="ls-empty" hidden></div>' +
     "</div>";

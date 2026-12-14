@@ -1536,12 +1536,13 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 .ls-root .courses-head { padding-bottom: 0; }
 .ls-root .courses-title { font-size: 30px; }
 .ls-sub { margin-top: 6px; font: 500 15px/1.35 'Inter', sans-serif; color: var(--gray); }
-.ls-seg { position: relative; display: flex; margin: 18px 18px 0; padding: 4px; height: 44px; border-radius: 22px; box-shadow: var(--inset-sm); }
+.ls-segrow { display: flex; align-items: center; gap: 10px; margin: 16px 18px 0; }
+.ls-seg { position: relative; flex: 1; min-width: 0; display: flex; padding: 3px; height: 36px; border-radius: 18px; box-shadow: var(--inset-sm); }
 .ls-seg { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.ls-seg-pill { position: absolute; top: 4px; left: 4px; bottom: 4px; width: calc((100% - 8px) / 3); border-radius: 18px;
+.ls-seg-pill { position: absolute; top: 3px; left: 3px; bottom: 3px; width: calc((100% - 6px) / 3); border-radius: 15px;
   background: var(--bg); box-shadow: var(--raised-sm); pointer-events: none; }
 .ls-seg button { z-index: 1; -webkit-tap-highlight-color: transparent; transition: color .3s; }
-.ls-seg button { position: relative; flex: 1; border: 0; background: none; font: 600 13.5px 'Inter', sans-serif; color: var(--gray); cursor: pointer; transition: color .2s; }
+.ls-seg button { position: relative; flex: 1; min-width: 0; border: 0; background: none; font: 600 12.5px 'Inter', sans-serif; color: var(--gray); cursor: pointer; transition: color .2s; }
 .ls-seg button.on { color: var(--ink); }
 .ls-hero { margin: 18px 18px 0; padding: 1.5px; border-radius: 28px;
   background: linear-gradient(120deg, oklch(64% 0.15 38), oklch(58% 0.14 20) 45%, oklch(52% 0.12 250));
@@ -1571,14 +1572,13 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 .ls-go { margin-top: 18px; width: 100%; height: 50px; border: 0; border-radius: 25px; background: var(--terra); color: #fff;
   font: 700 16px 'Inter', sans-serif; cursor: pointer; box-shadow: 0 10px 22px oklch(60% 0.13 38 / .32); transition: transform .14s; }
 .ls-go:active { transform: scale(.98); }
-.ls-fav { display: flex; align-items: center; gap: 12px; width: calc(100% - 36px); margin: 14px 18px 0; height: 62px; padding: 0 16px;
-  border: 0; border-radius: 22px; background: var(--bg); box-shadow: var(--raised); cursor: pointer; text-align: left;
-  font: 600 15px 'Inter', sans-serif; color: var(--ink); }
-.ls-fav > span:nth-child(2) { flex: 1; }
-.ls-fav-ic { width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: var(--raised-sm); }
-.ls-fav-ic svg { width: 18px; height: 18px; }
-.ls-fav-n { color: var(--gray); }
-.ls-fav:active { box-shadow: var(--inset-sm); }
+.ls-fav { position: relative; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; padding: 0;
+  display: flex; align-items: center; justify-content: center; background: var(--bg); box-shadow: var(--raised); cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .14s, box-shadow .14s; }
+.ls-fav svg { width: 20px; height: 20px; }
+.ls-fav:active { transform: scale(.94); box-shadow: var(--inset-sm); }
+.ls-fav-n { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--terra); color: #fff; font: 700 10.5px/18px 'Inter', sans-serif; text-align: center; }
 .ls-sec-h { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 24px 12px;
   font: 700 12px 'Inter', sans-serif; letter-spacing: 1.1px; text-transform: uppercase; color: var(--gray); }
 .ls-sec-h span:last-child { letter-spacing: 0; text-transform: none; font-weight: 600; }
