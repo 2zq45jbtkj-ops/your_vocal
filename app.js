@@ -217,7 +217,7 @@ function loadState() {
   // 27.11: «📱 Открыть в приложении» под уведомлениями бота — сразу в режим админа
   if (t && /[?&]adm=1(&|$)/.test(location.search)) {
     adminOnSet(true);
-    state.isAdmin = true; state._siteAuth = t; state.screen = "admin-hub"; state._admOpen = true;
+    state.isAdmin = true; state._siteAuth = t; state.screen = /[?&]go=mentors(&|$)/.test(location.search) ? "admin-mentors" : "admin-hub"; state._admOpen = true;
     return;
   }
   if (t) {
@@ -490,6 +490,8 @@ function backTarget() {
     case "admin-active": return "admin-hub";
     case "admin-money": return "admin-hub";
     case "book": return window.GUEST_ON ? "courses" : "profile";
+    case "mentor": return window.GUEST_ON ? "courses" : "profile";
+    case "admin-mentors": return "admin-hub";
     case "admin-week": return "admin-hub";
     case "admin-vac": return "admin-week";
     case "admin-groups": return "admin-hub";
@@ -3783,6 +3785,8 @@ function renderAdminHub() {
       sub: hwNew ? "Новых ДЗ: " + hwNew + " · абонементы, дни рождения, караоке" : "Домашние задания, абонементы, урок глазами ученика, караоке" },
     { label: "Финансы", act: "admin-hub-money", icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="4" width="12" height="8.5" rx="2" stroke="var(--gray)" stroke-width="1.4"/><circle cx="8" cy="8.2" r="1.7" stroke="var(--terra)" stroke-width="1.3"/></svg>', sub: "Доход за месяц: студия и свои ученики, траты, план" },
     { label: "Группы", act: "admin-hub-groups", icon: "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><circle cx=\"5.5\" cy=\"5.5\" r=\"2.2\" stroke=\"var(--gray)\" stroke-width=\"1.4\"/><circle cx=\"11\" cy=\"6\" r=\"1.8\" stroke=\"var(--gray)\" stroke-width=\"1.3\"/><path d=\"M1.6 13.5c0-2.2 1.7-3.9 3.9-3.9s3.9 1.7 3.9 3.9\" stroke=\"var(--gray)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M10.2 9.7c.3-.1.5-.1.8-.1 1.9 0 3.4 1.5 3.4 3.4\" stroke=\"var(--terra)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", sub: "Заявки в группу и показ групповых новичкам и ученикам" },
+    { label: "Наставничество", act: "admin-hub-mentors", icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6l6-3 6 3-6 3z" stroke="var(--gray)" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.5 7.3v3.2c0 1 1.6 1.9 3.5 1.9s3.5-.9 3.5-1.9V7.3" stroke="var(--terra)" stroke-width="1.3" stroke-linecap="round"/></svg>',
+      badge: window.mentorPendingCount ? mentorPendingCount() : 0, sub: "Чеки за наставничество и кто сейчас на нём" },
     { label: "Новые клиенты", act: "admin-hub-guests", icon: ADM_ICONS["Тестовые клиенты"], badge: newc,
       sub: newc ? "Заявок на пробный: " + newc + " · кто открывал тест-драйв и что нажимал" : "Кто открывал тест-драйв и что нажимал — анимацией" }
   ];
@@ -6828,6 +6832,7 @@ var ACTS = {
   "admin-week-next": function () { shiftAdminWeek(7); },
   "admin-week-now": function () { state.adminWeekStart = null; state.adminWeek = null; render(); },
   "admin-hub-dash": function () { go("admin-dash"); },
+  "admin-hub-mentors": function () { if (window.MENTOR) MENTOR.list = null; go("admin-mentors"); },
   "admin-hub-guests": function () { if (window.GUEST) GUEST.adminOpenList(); },
   "admin-hub-plans": function () { go("admin-plans"); },
   "admin-hub-screens": function () { state._preview = false; go("admin-screens"); },
@@ -6962,6 +6967,8 @@ function render() {
     case "admin-active": renderAdminActive(); break;
     case "admin-money": renderAdminMoney(); break;
     case "book": renderBook(); break;
+    case "mentor": if (window.renderMentor) renderMentor(); break;
+    case "admin-mentors": if (window.renderAdminMentors) renderAdminMentors(); break;
     case "admin-week": renderAdminWeek(); break;
     case "admin-vac": if (window.renderAdminVac) renderAdminVac(); break;
     case "admin-groups": if (window.renderAdminGroups) renderAdminGroups(); break;
@@ -7103,7 +7110,7 @@ fetch("data/lesson-01.json")
       state.chatId = u.id || state.chatId;
       if (!state.tgId) state.tgId = u.username ? "@" + u.username : String(u.id || "");
     }
-    if (!openBookingFromLink()) render();
+    if (!openBookingFromLink() && !(window.openMentorFromLink && openMentorFromLink())) render();
   })
   .catch(function () {
     app.innerHTML = '<div style="padding:40px 24px;text-align:center;color:oklch(60% 0.13 38);font-weight:600;">Не удалось загрузить данные урока.<br>Проверь соединение и открой заново.</div>';

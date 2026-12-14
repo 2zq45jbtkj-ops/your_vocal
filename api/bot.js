@@ -4,9 +4,10 @@
    приложении (подпись Telegram или ключ преподавателя), и бот получает свежую подпись
    от имени того же бота (TELEGRAM_BOT_TOKEN — тот же бот, через который открыто приложение). */
 import { json, isAdminReq, verifiedTgId } from "./_db.js";
+import { mentorHandler } from "./_mentor.js";
 export const config = { runtime: "edge" };
 var BOT = "https://vocal-bot.vercel.app/api/";
-var PATHS = { app_admin: 1, app_book: 1, studio_sync: 1, app_extra: 1, slots: 1 };
+var PATHS = { app_admin: 1, app_book: 1, studio_sync: 1, app_extra: 1, slots: 1, mentor: 1 };
 function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
 async function hmac(key, msg) {
   var k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -53,6 +54,20 @@ export default async function handler(req) {
   var user = { id: Number(uid), first_name: orig.first_name || (uid === String(admin) ? "Николай" : "Ученик") };
   if (orig.last_name) user.last_name = orig.last_name;
   if (orig.username) user.username = orig.username;
+  /* 14.12 (Коля): «Наставничество» — оплата и подтверждение (api/_mentor.js).
+     Реквизиты те же, что у пробного урока: берём их у бота записи от имени нового клиента. */
+  if (path === "mentor") {
+    var adm = uid === String(admin) && await isAdminReq(req);
+    var pay = null;
+    if (req.method === "GET" && url.searchParams.get("list") !== "1") {
+      try {
+        var pbr = await fetch(BOT + "app_book", { headers: { "X-Tg-Init-Data": await sign({ id: 1, first_name: "Новый клиент" }, token) } });
+        var pbd = await pbr.json();
+        pay = (pbd && pbd.pay) || null;
+      } catch (e) {}
+    }
+    return mentorHandler({ req: req, uid: uid, isAdmin: adm, user: user, token: token, admin: admin, pay: pay });
+  }
   /* studio_sync: расписание студии (data/studio.json, обновляет Claude из кабинета педагога)
      → в календарь бота как занятия «студия»: их видно в «Сегодня»/«Расписании», и запись
      учеников их обходит. Только от имени Николая. */

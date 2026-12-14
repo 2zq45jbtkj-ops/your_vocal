@@ -207,6 +207,14 @@
         if (ap === "/api/karaoke" && method === "GET" && !abs.search) return demo().then(function (d) { return resp(d.karaoke); });
         if (method === "GET" && (ap === "/api/karaoke-cover" || ap === "/api/version")) return realFetch(input, init);
         if (ap === API) return realFetch(input, init);
+        // 14.12: «Наставничество» — оплата по ссылке со страницы nikolaisept.vercel.app
+        if (ap === "/api/bot" && abs.searchParams.get("path") === "mentor") {
+          if (!G.peek) return realFetch(input, init);
+          if (method !== "GET") return resp({ ok: false, e: "Это пробный режим: чек не отправляется. Новый клиент на этом шаге прикрепляет чек, и он уходит тебе в бот." });
+          var P2 = window.parent;
+          return realFetch("/api/bot?path=mentor", { headers: { "x-site-auth": (P2.state && P2.state._siteAuth) || "", "x-tg-init-data": (P2.Telegram && P2.Telegram.WebApp && P2.Telegram.WebApp.initData) || "" } })
+            .then(function (r) { return r.json(); }).then(function (d) { if (d) d.current = null; return resp(d || { ok: false }); });
+        }
         // запись на пробный — настоящее свободное время Николая (без этого гость получал отказ)
         if (ap === "/api/bot" && abs.searchParams.get("path") === "app_book") {
           if (!G.peek) return realFetch(input, init);
