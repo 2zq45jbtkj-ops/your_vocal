@@ -316,7 +316,7 @@
     }
     // что посмотрено
     if (sc === "karaoke-play") mark("karaoke");
-    if (sc === "lesson-home") mark("lessons");
+    if (sc === "lesson-home" || sc === "lecture" || sc === "quiz") mark("lessons");
     if (sc === "lecture") mark("lecture");
     if (sc === "warmups") mark("warmups");
     if (sc === "pitch-topic" || sc === "pitch-sing") mark("pitch");

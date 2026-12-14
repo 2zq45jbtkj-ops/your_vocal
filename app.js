@@ -448,6 +448,14 @@ function backBtn(handlerName) {
 /* ---------- навигация ---------- */
 
 function go(screen) {
+  /* 15.12 (Николай): отдельной страницы урока (список шагов) больше нет —
+     шаги видны прямо в «Уроках». Вход в урок ведёт сразу на нужный шаг,
+     возврат из шага — в «Уроки». Просмотр экранов из админки не трогаем. */
+  if (screen === "lesson-home" && !state._preview) {
+    var fromStep = ["lecture", "quiz", "quiz-result", "warmups", "song", "feedback", "step-done", "lesson-master", "lesson-soon", "meter"].indexOf(state.screen) !== -1;
+    if (fromStep) screen = "courses";
+    else { var nx = firstIncompleteStepScreen(); screen = nx === "lesson-home" ? "lecture" : nx; }
+  }
   // каждый новый вход в лекцию заново спрашивает уровень (упрощённая / подробная)
   if (screen === "lecture" && state.screen !== "lecture") { state._lectureLevel = null; state._llevelSkip = false; }
   state.screen = screen;
@@ -515,9 +523,9 @@ function backTarget() {
     case "admin-karaoke": return "admin-active";
     case "admin-karaoke-songs": return (window.KAR && KAR.adm && KAR.adm.fromKar) ? "karaoke" : "admin-karaoke";
     case "admin-karaoke-edit": return "admin-karaoke-songs";
-    case "lecture": case "warmups": case "song": case "quiz-result": return "lesson-home";
+    case "lecture": case "warmups": case "song": case "quiz-result": return "courses";
     case "meter": return "warmups";
-    case "step-done": case "lesson-master": return state._preview ? "admin-screens" : "lesson-home";
+    case "step-done": case "lesson-master": return state._preview ? "admin-screens" : "courses";
     case "feedback": return "song";
     case "quiz": return null; // отдельная логика
     default: return null;
@@ -530,7 +538,7 @@ function handleBack() {
   if (window.EffortAnim && EffortAnim.closeOverlay && EffortAnim.closeOverlay()) return;
   if (state.screen === "quiz") {
     if (state.quizIndex > 0) { state.quizIndex--; render(); }
-    else go("lesson-home");
+    else go("courses");
     return;
   }
   // «Тестовые клиенты»: из истории гостя — сначала к списку
