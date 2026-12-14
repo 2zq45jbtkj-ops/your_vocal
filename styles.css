@@ -1534,7 +1534,7 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 /* ===== 15.12 (Николай): экран «Уроки», вариант В2 ===== */
 /* Фирменный градиент «Уроков»: терракота и пыльно-голубой — основные,
    розово-сиреневый переход между ними вдвое уже и вдвое приглушённее. */
-:root { --ls-grad: linear-gradient(125deg, oklch(60% 0.12 43) 0%, oklch(57.2% 0.115 43.1) 38%, oklch(60% 0.07 15) 50%, oklch(61% 0.05 250) 62%, oklch(58% 0.06 240) 100%); }
+:root { --ls-grad: linear-gradient(125deg, oklch(60% 0.12 43) 0%, oklch(57.2% 0.115 43.1) 35%, oklch(59% 0.09 17) 50%, oklch(58% 0.06 290) 60%, oklch(59% 0.055 245) 68%, oklch(57% 0.07 240) 100%); } /* 15.12: розово-сиреневый ~65% */
 .ls-root { padding-bottom: 130px; }
 .ls-root .courses-head { padding-bottom: 0; }
 .ls-root .courses-title { font-size: 30px; }
