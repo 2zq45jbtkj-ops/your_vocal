@@ -1479,7 +1479,7 @@ function renderAdminKaraoke() {
   if (list === null || list === undefined) body = '<div class="courses-empty">Загружаю список учеников…</div>';
   else if (!list.length) body = '<div class="courses-empty">' + (state._adminStudentsErr ? "Не удалось загрузить список учеников. Попробуй ещё раз через минуту." : "Учеников пока нет.") + "</div>";
   else body = list.map(function (st, k) {
-    return '<div class="lesson-card" data-kadm-st="' + k + '"><div class="lesson-dot" style="background:oklch(56% 0.09 235);">' + esc((st.name || "?")[0]) + '</div>' +
+    return '<div class="lesson-card" data-kadm-st="' + k + '"><div class="lesson-dot" style="background:oklch(63.7% 0.052 233.5);">' + esc((st.name || "?")[0]) + '</div>' +
       '<div class="lesson-body"><div class="lesson-name">' + esc(st.name) + "</div></div>" + SVG.chevronRight + "</div>";
   }).join("");
   app.innerHTML = karAdmTop("Разметка караоке", "Выбери ученика") +

@@ -266,7 +266,7 @@ function progressPercent() {
   return n * 25;
 }
 
-var CONFETTI_COLORS = ["#E8B84B", "#C1503F", "#D98B4A", "oklch(56% 0.09 235)", "#7A9B6E"];
+var CONFETTI_COLORS = ["#E8B84B", "#C1503F", "#D98B4A", "oklch(63.7% 0.052 233.5)", "#7A9B6E"];
 
 function showConfetti() {
   var overlay = document.createElement("div");
@@ -404,7 +404,7 @@ function openTeacherChat() {
 /* ---------- SVG ---------- */
 
 var SVG = {
-  back: '<svg width="11" height="18" viewBox="0 0 11 18" fill="none"><path d="M9 1L2 9l7 8" stroke="oklch(56% 0.09 235)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  back: '<svg width="11" height="18" viewBox="0 0 11 18" fill="none"><path d="M9 1L2 9l7 8" stroke="oklch(63.7% 0.052 233.5)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   telegram: '<svg width="52" height="52" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg"><linearGradient id="tgg" x1="53.72" y1="49" x2="191" y2="186" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#37aee2"/><stop offset="1" stop-color="#1e96c8"/></linearGradient><circle cx="120" cy="120" r="120" fill="url(#tgg)"/><path fill="#c8daea" d="M98 175c-3.888 0-3.227-1.468-4.568-5.17L82 132.207 152.988 87"/><path fill="#a9c9dd" d="M98 175c3 0 4.325-1.372 6-3l16-15.558-19.958-12.035"/><path fill="#fff" d="M100.04 154.41l48.36 35.729c5.519 3.045 9.501 1.468 10.876-5.123l19.685-92.788c1.977-8.085-3.077-11.746-8.359-9.32l-115.59 44.571c-7.891 3.165-7.843 7.567-1.438 9.523l29.663 9.259 68.673-43.325c3.242-1.966 6.218-.909 3.776 1.258"/></svg>',
   lock: '<svg width="14" height="16" viewBox="0 0 14 16" fill="none"><rect x="1" y="7" width="12" height="8" rx="2" stroke="var(--locked)" stroke-width="1.5"/><path d="M4 7V4.5a3 3 0 016 0V7" stroke="var(--locked)" stroke-width="1.5"/></svg>',
   chevron: '<svg width="8" height="14" viewBox="0 0 8 14" fill="none"><path d="M1 1l6 6-6 6" stroke="var(--disabled)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -413,8 +413,8 @@ var SVG = {
   // «Тест пройден»: в дизайне цвет ровно var(--blue) — работает и на .result-badge
   // (фон var(--bg), следует теме), и на .celebrate-badge (фон var(--soft-terra), фикс)
   resultCheck: '<svg width="26" height="20" viewBox="0 0 26 20" fill="none"><path d="M2 10l8 8L24 2" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  seekBack: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6" stroke="oklch(56% 0.09 235)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15a8 8 0 1 0 2-9.5L4 10" stroke="oklch(56% 0.09 235)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  seekFwd: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 4v6h-6" stroke="oklch(56% 0.09 235)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 15a8 8 0 1 1-2-9.5L20 10" stroke="oklch(56% 0.09 235)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  seekBack: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6" stroke="oklch(63.7% 0.052 233.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 15a8 8 0 1 0 2-9.5L4 10" stroke="oklch(63.7% 0.052 233.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  seekFwd: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M20 4v6h-6" stroke="oklch(63.7% 0.052 233.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 15a8 8 0 1 1-2-9.5L20 10" stroke="oklch(63.7% 0.052 233.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   play: '<svg width="12" height="14" viewBox="0 0 12 14" fill="none"><path d="M1 1l10 6-10 6V1z" fill="var(--white-text)"/></svg>',
   pause: '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="10" rx="1" fill="var(--white-text)"/><rect x="7" y="1" width="4" height="10" rx="1" fill="var(--white-text)"/></svg>',
   upload: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 11V2m0 0L4.5 5.5M8 2l3.5 3.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a2 2 0 002 2h8a2 2 0 002-2v-1" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -1362,7 +1362,7 @@ function renderWheel(metrics) {
     var a = angleFor(i);
     return '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + R * Math.cos(a)).toFixed(1) + '" y2="' + (cy + R * Math.sin(a)).toFixed(1) + '" stroke="oklch(88% 0.01 70)" stroke-width="1"></line>';
   }).join("");
-  var dataPoly = '<polygon points="' + ptStr(function (m) { return m.score / 10; }) + '" fill="oklch(56% 0.09 235 / 0.35)" stroke="oklch(56% 0.09 235)" stroke-width="2"></polygon>';
+  var dataPoly = '<polygon points="' + ptStr(function (m) { return m.score / 10; }) + '" fill="oklch(63.7% 0.052 233.5 / 0.35)" stroke="oklch(63.7% 0.052 233.5)" stroke-width="2"></polygon>';
   var dots = metrics.map(function (m, i) {
     var a = angleFor(i), r = (m.score / 10) * R;
     return '<circle cx="' + (cx + r * Math.cos(a)).toFixed(1) + '" cy="' + (cy + r * Math.sin(a)).toFixed(1) + '" r="2.6" fill="oklch(57.2% 0.115 43.1)"></circle>';
@@ -3355,7 +3355,7 @@ function renderQuestions() {
       "</div>" +
       '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px 6px;margin-top:8px;">' + cellsHtml + "</div>" +
       '<div style="margin-top:20px;display:flex;gap:16px;font:500 11.5px Inter,sans-serif;color:var(--gray);">' +
-        '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(56% 0.09 235);display:inline-block;"></span>свободный день</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(63.7% 0.052 233.5);display:inline-block;"></span>свободный день</div>' +
         '<div style="display:flex;align-items:center;gap:6px;"><span style="width:9px;height:9px;border-radius:50%;background:oklch(57.2% 0.115 43.1);display:inline-block;"></span>уже есть уроки</div>' +
       "</div>" +
       (state.calConfigured
@@ -4097,7 +4097,7 @@ function renderAdminStudents() {
       var sub = [st.status || "", st.telegramToken ? "✓ токен" : "нет токена"].filter(Boolean).join(" · ");
       return (
         '<div class="lesson-card" data-act="admin-pick-student" data-admin-id="' + esc(st.id) + '" data-admin-token="' + esc(st.telegramToken || "") + '" data-admin-name="' + esc(st.name) + '">' +
-          '<div class="lesson-dot" style="background:oklch(56% 0.09 235);">' + esc((st.name || "?")[0]) + "</div>" +
+          '<div class="lesson-dot" style="background:oklch(63.7% 0.052 233.5);">' + esc((st.name || "?")[0]) + "</div>" +
           '<div class="lesson-body"><div class="lesson-name">' + esc(st.name) + "</div>" +
             (sub ? '<div class="lesson-sub">' + esc(sub) + "</div>" : "") +
           "</div>" +
@@ -4131,7 +4131,7 @@ function renderAdminStudents() {
    «Сегодня» в боте. Бот сам проверяет подпись Telegram и отдаёт данные только Николаю. */
 var BOT_API = "/api/bot?path=app_admin";
 var ADM_KIND = {
-  mine:   { label: "твой урок", bg: "oklch(56% 0.09 235)", fg: "#fff" },
+  mine:   { label: "твой урок", bg: "oklch(63.7% 0.052 233.5)", fg: "#fff" },
   trial:  { label: "пробный",   bg: "oklch(78% 0.12 80 / .16)", fg: "oklch(82% 0.12 82)" },
   studio: { label: "студия",    bg: "var(--bgmuted)", fg: "var(--gray)" },
   life:   { label: "личное",    bg: "transparent", fg: "var(--gray)" },
@@ -4191,7 +4191,7 @@ function renderAdminToday() {
       cards += '<div class="lesson-card"' + (past ? ' style="opacity:.55"' : '') + '>' +
         '<div style="width:54px;font-weight:700;font-variant-numeric:tabular-nums;">' + admHM(e.start) + '<div class="lesson-sub" style="font-weight:500">до ' + admHM(e.end) + '</div></div>' +
         '<div class="lesson-body"><div class="lesson-name">' + esc(e.name || k.label) + '</div><div class="lesson-sub">' + k.label + (e.outcome ? " · отмечен" : past ? " · прошёл" : "") + '</div></div>' +
-        '<span style="width:10px;height:10px;border-radius:50%;background:' + (e.kind === "mine" ? "oklch(56% 0.09 235)" : e.kind === "trial" ? "oklch(78% 0.12 80)" : "var(--disabled)") + '"></span>' +
+        '<span style="width:10px;height:10px;border-radius:50%;background:' + (e.kind === "mine" ? "oklch(63.7% 0.052 233.5)" : e.kind === "trial" ? "oklch(78% 0.12 80)" : "var(--disabled)") + '"></span>' +
       '</div>';
     });
     if (d.receipts.length) {
@@ -4250,7 +4250,7 @@ function renderAdminMoney() {
     body += card('<div class="lesson-sub" style="margin-bottom:10px;">По месяцам</div><div style="display:flex;align-items:flex-end;gap:8px;height:120px;">' +
       d.months.slice().reverse().map(function (m, i, a) {
         var last = i === a.length - 1;
-        return '<div style="flex:1;text-align:center;font-size:10.5px;color:' + (last ? 'var(--ink)' : 'var(--gray)') + ';"><div style="font-size:9.5px;margin-bottom:3px;">' + (m.total ? Math.round(m.total / 1000) + 'k' : '') + '</div><i style="display:block;height:' + Math.max(3, Math.round(m.total / mx * 88)) + 'px;border-radius:6px 6px 3px 3px;background:' + (last ? 'var(--blue)' : 'oklch(56% 0.09 235 / .45)') + ';"></i><div style="margin-top:4px;">' + MON_RU[m.m - 1].slice(0, 3) + '</div></div>';
+        return '<div style="flex:1;text-align:center;font-size:10.5px;color:' + (last ? 'var(--ink)' : 'var(--gray)') + ';"><div style="font-size:9.5px;margin-bottom:3px;">' + (m.total ? Math.round(m.total / 1000) + 'k' : '') + '</div><i style="display:block;height:' + Math.max(3, Math.round(m.total / mx * 88)) + 'px;border-radius:6px 6px 3px 3px;background:' + (last ? 'var(--blue)' : 'oklch(63.7% 0.052 233.5 / .45)') + ';"></i><div style="margin-top:4px;">' + MON_RU[m.m - 1].slice(0, 3) + '</div></div>';
       }).join("") + '</div>');
     body += card('<div class="lesson-sub">Из чего сложилось</div>' +
       row("Студия «Лаборатория звука»", admRub(cur.studio)) + row("Свои ученики", admRub(cur.own)) +
@@ -4329,7 +4329,7 @@ function renderAdminWeek() {
       '<button class="filter-btn" data-act="admin-week-now" style="flex:1">Эта неделя</button>' +
       '<button class="filter-btn" data-act="admin-week-next" style="flex:1">Позже ›</button></div>';
     var legend = '<div style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--gray);margin-top:10px;">' +
-      '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:oklch(56% 0.09 235);vertical-align:-1px;margin-right:4px"></i>твои ученики</span>' +
+      '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:oklch(63.7% 0.052 233.5);vertical-align:-1px;margin-right:4px"></i>твои ученики</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bgmuted);vertical-align:-1px;margin-right:4px"></i>студия</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid oklch(78% 0.12 80);vertical-align:-1px;margin-right:4px"></i>пробный</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px dashed var(--gray);vertical-align:-1px;margin-right:4px"></i>личное · закрыто</span></div>';
@@ -4510,7 +4510,7 @@ function renderAdminBirthdays() {
       var sub = dateLabel + " · " + whenLabel + " · исполнится " + b.turningAge;
       return (
         '<div class="lesson-card">' +
-          '<div class="lesson-dot" style="background:oklch(56% 0.09 235);">🎂</div>' +
+          '<div class="lesson-dot" style="background:oklch(63.7% 0.052 233.5);">🎂</div>' +
           '<div class="lesson-body"><div class="lesson-name">' + esc(b.name) + "</div>" +
             '<div class="lesson-sub">' + esc(sub) + "</div>" +
           "</div>" +
@@ -5152,13 +5152,13 @@ function renderLessonHome() {
     "</div>" +
     '<div class="stepper">' +
       stepRow({ act: "go-lecture", dotBg: "oklch(57.2% 0.115 43.1)", icon: SVG.stepCheck, name: "Лекция «" + esc(LESSON.title) + "»", sub: subs.lecture }) +
-      stepRow({ act: "go-quiz", dotBg: s.quizDone ? "oklch(57.2% 0.115 43.1)" : "oklch(56% 0.09 235)", icon: s.quizDone ? SVG.stepCheck : SVG.doc, name: "Тест", sub: s.quizDone ? "Пройден · " + s.quizScore + "/" + quizQuestions().length : subs.quiz }) +
+      stepRow({ act: "go-quiz", dotBg: s.quizDone ? "oklch(57.2% 0.115 43.1)" : "oklch(63.7% 0.052 233.5)", icon: s.quizDone ? SVG.stepCheck : SVG.doc, name: "Тест", sub: s.quizDone ? "Пройден · " + s.quizScore + "/" + quizQuestions().length : subs.quiz }) +
       stepRow({ act: "go-warmups", locked: false, lockedText: false,
-        dotBg: s.warmupsDone ? "oklch(57.2% 0.115 43.1)" : (s.quizDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
+        dotBg: s.warmupsDone ? "oklch(57.2% 0.115 43.1)" : (s.quizDone ? "oklch(63.7% 0.052 233.5)" : "var(--bg)"),
         icon: s.warmupsDone ? SVG.stepCheck : SVG.micIcon(s.quizDone ? "var(--white-text)" : "var(--locked)"),
         name: "Распевки «" + esc(LESSON.title) + "»", sub: subs.warmups }) +
       stepRow({ act: "go-song", locked: false, lockedText: false, last: true,
-        dotBg: s.songDone ? "oklch(57.2% 0.115 43.1)" : (s.warmupsDone ? "oklch(56% 0.09 235)" : "var(--bg)"),
+        dotBg: s.songDone ? "oklch(57.2% 0.115 43.1)" : (s.warmupsDone ? "oklch(63.7% 0.052 233.5)" : "var(--bg)"),
         icon: s.songDone ? SVG.stepCheck : SVG.notesIcon(s.warmupsDone ? "var(--white-text)" : "var(--locked)"),
         name: "Упражнение с песней", sub: subs.song }) +
     "</div>";
@@ -5283,7 +5283,7 @@ function renderQuiz() {
         (preview && hasAnswer && answered !== cq.correct && cq.explain ? '<div class="quiz-explain">' + esc(cq.explain) + "</div>" : "") +
       "</div>" +
       '<div class="quiz-ring-big-wrap">' +
-        '<div class="quiz-ring-big" style="background:conic-gradient(oklch(56% 0.09 235) ' + quizPct + '%, oklch(87% 0.01 70) 0);">' +
+        '<div class="quiz-ring-big" style="background:conic-gradient(oklch(63.7% 0.052 233.5) ' + quizPct + '%, oklch(87% 0.01 70) 0);">' +
           '<div class="quiz-ring-big-inner"><span>' + (s.quizIndex + 1) + "/" + questions.length + "</span></div>" +
         "</div>" +
       "</div>" +
@@ -5314,7 +5314,7 @@ function renderQuiz() {
       }
       var cnt = state.quizAnswers.filter(function (a) { return a !== null && a !== undefined; }).length;
       var ring = app.querySelector(".quiz-ring-big");
-      if (ring) ring.style.background = "conic-gradient(oklch(56% 0.09 235) " + Math.round(cnt / questions.length * 100) + "%, oklch(87% 0.01 70) 0)";
+      if (ring) ring.style.background = "conic-gradient(oklch(63.7% 0.052 233.5) " + Math.round(cnt / questions.length * 100) + "%, oklch(87% 0.01 70) 0)";
       var nb = document.getElementById("quiz-next");
       if (nb) nb.disabled = false;
     });

@@ -5,7 +5,7 @@
   --gray: oklch(52% 0.012 70);
   --gray-mute: oklch(52% 0.012 70 / 0.8);
   --terra: oklch(57.2% 0.115 43.1); /* 15.12: фирменный терракотовый Николая #AF5F3D */
-  --blue: oklch(56% 0.09 235);
+  --blue: oklch(63.7% 0.052 233.5); /* 15.12: фирменный пыльно-голубой Николая #6C91A6 */
   --soft-terra: oklch(90% 0.04 38);
   --soft-blue: oklch(90% 0.03 235);
   --soft-red: oklch(90% 0.05 25);
@@ -1605,7 +1605,7 @@ button.ls-tile:active { transform: scale(.97); }
   font: 700 11.5px 'Inter', sans-serif; }
 .ls-badge-ok, .ls-badge-cnt { background: oklch(57.2% 0.115 43.1 / .18); color: var(--terra); }
 .ls-badge-ok { padding: 0; }
-.ls-badge-hw { background: oklch(56% 0.09 235 / .2); color: oklch(72% 0.07 235); }
+.ls-badge-hw { background: oklch(63.7% 0.052 233.5 / .2); color: oklch(72% 0.07 235); }
 html:not(.dark) .ls-badge-hw { color: oklch(45% 0.09 235); }
 .ls-badge-lock { color: var(--locked); }
 .ls-num { margin-top: 11px; font: 700 11.5px 'Inter', sans-serif; color: var(--gray); }
@@ -1630,3 +1630,24 @@ html:not(.dark) .ls-review .ls-st { color: oklch(45% 0.09 235); }
 .fav-tr-list { margin-bottom: 14px; }
 .fav-tr-sub { margin: 0 4px 6px; }
 .fav-tr-item + .fav-tr-item { margin-top: 12px; }
+
+/* 15.12 (Николай): по периметру дизайнерских рамок («Сейчас» в «Уроках» и
+   плитка текущего урока) медленно бежит мягкое свечение — приглушённые
+   розовый и сиреневый. Тонкий светлый блик по самой рамке + размытый ореол. */
+@property --ls-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ls-hero, .ls-ring:has(.ls-current) { position: relative; isolation: isolate; }
+.ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after {
+  content: ""; position: absolute; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(from var(--ls-a), transparent 0deg, oklch(66% 0.12 12 / .95) 50deg, oklch(62% 0.11 330) 95deg, oklch(60% 0.1 295 / .9) 135deg, transparent 185deg, transparent 360deg);
+  animation: lsGlow 9s linear infinite;
+}
+.ls-hero::before, .ls-ring:has(.ls-current)::before { inset: 0; padding: 1.5px; z-index: 1;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.ls-hero::after, .ls-ring:has(.ls-current)::after { inset: -3px; z-index: -1; filter: blur(14px); opacity: .55; }
+.ls-ring:has(.ls-current)::after { filter: blur(10px); opacity: .45; }
+.ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation-duration: 11s; animation-delay: -4s; }
+@keyframes lsGlow { to { --ls-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after { animation: none; --ls-a: 40deg; }
+}
