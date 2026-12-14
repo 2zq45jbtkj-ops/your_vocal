@@ -1216,6 +1216,38 @@ function renderCourses() {
 
 var unstarTimer = null;
 
+/* 15.12 (Николай): звезда «в избранное» на разделах тренажёров распевок
+   («Дыхание» — ритм-лента, «Сила голоса» — распевки под пианино).
+   Ключ избранного: "tr:<раздел>" / "vt:<раздел>". */
+var LESSON_TITLE_BY_N = { 1: "Дыхание", 2: "Сила голоса" };
+function trFavBtnHtml(key, title, lessonN) {
+  var on = !!(state.favorites && state.favorites[key]);
+  return '<button type="button" class="tr-fav' + (on ? " on" : "") + '" data-trfav="' + esc(key) + '" data-trfav-title="' + esc(title) +
+    '" data-trfav-n="' + lessonN + '" aria-label="' + (on ? "Убрать из избранного" : "В избранное") + '" aria-pressed="' + on + '">' + SVG.star(on) + "</button>";
+}
+window.trFavBtnHtml = trFavBtnHtml;
+document.addEventListener("click", function (e) {
+  var b = e.target && e.target.closest && e.target.closest("[data-trfav]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var key = b.getAttribute("data-trfav");
+  if (!state.favorites) state.favorites = {};
+  if (state.screen === "favorites" && state.favorites[key]) { scheduleUnstar(key); return; }
+  var on;
+  if (state.favorites[key]) { delete state.favorites[key]; on = false; }
+  else {
+    var n = +b.getAttribute("data-trfav-n") || 1;
+    state.favorites[key] = { kind: key.split(":")[0], sid: key.split(":")[1], label: b.getAttribute("data-trfav-title") || "", lessonN: n, lessonTitle: LESSON_TITLE_BY_N[n] || lessonShortName(n) };
+    on = true;
+  }
+  saveState();
+  b.classList.toggle("on", on);
+  b.setAttribute("aria-pressed", on);
+  b.setAttribute("aria-label", on ? "Убрать из избранного" : "В избранное");
+  b.innerHTML = SVG.star(on);
+  if (b.animate) b.animate([{ transform: "scale(1)" }, { transform: "scale(.8)", offset: .4 }, { transform: "scale(1.12)", offset: .75 }, { transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
+}, true);
+
 function renderFavorites() {
   var s = state;
   var entries = [];
@@ -1235,18 +1267,40 @@ function renderFavorites() {
     var sub = '<div class="fav-item-sub" style="margin-top:6px;">Урок 1 · ' + esc(item.fav.lessonTitle) + "</div>";
     return warmupCardHtml(item.ex, sub);
   }).join("");
+  // разделы тренажёров распевок (15.12)
+  var trCards = "", trCount = 0;
+  Object.keys(s.favorites || {}).forEach(function (key) {
+    var m = key.match(/^(tr|vt):(.+)$/);
+    if (!m) return;
+    var fav = s.favorites[key] || {};
+    var html = m[1] === "tr" ? (window.trainerFavCardHtml ? trainerFavCardHtml(m[2]) : "") : (window.voiceFavCardHtml ? voiceFavCardHtml(m[2]) : "");
+    if (!html) return;
+    trCount++;
+    trCards += '<div class="fav-tr-item" data-fav-lesson="' + (fav.lessonN || 1) + '"><div class="fav-item-sub fav-tr-sub">Урок ' + (fav.lessonN || 1) + " · " + esc(fav.lessonTitle || "") + "</div>" + html + "</div>";
+  });
+  if (trCards) cards = '<div class="tr-in-warmups fav-tr-list">' + trCards + "</div>" + cards;
 
   app.innerHTML =
     '<div class="top">' + backBtn("back") +
       '<div class="top-title lg">Избранные распевки</div>' +
     "</div>" +
     '<div style="padding:8px 20px 130px;">' +
-      (entries.length ? cards : '<div class="courses-empty">Пока нет избранных распевок — нажми на звезду в плеере урока.</div>') +
+      (entries.length || trCount ? cards : '<div class="courses-empty">Пока нет избранных распевок — нажми на звезду у распевки в уроке.</div>') +
     "</div>" +
     (s.pendingUnstar
       ? '<div class="unstar-toast"><span>Убрано из избранного · ' + s.pendingUnstarSecs + 'с</span><button data-act="undo-unstar">Вернуть</button></div>'
       : "");
 
+  if (trCount) {
+    if (window.trainerWireSections) trainerWireSections("favorites");
+    if (window.voiceWireSections) voiceWireSections();
+    Array.prototype.forEach.call(app.querySelectorAll(".fav-tr-item"), function (it) {
+      it.addEventListener("click", function (e) {
+        if (e.target.closest("[data-trfav]")) return;
+        setLessonQuiet(+it.getAttribute("data-fav-lesson") || 1);
+      }, true);
+    });
+  }
   entries.forEach(function (item) { wireWarmupCard(item.ex); });
   wireWarmupControls(function (n) {
     // на этом экране звезда не просто снимает избранное, а показывает отменяемый тост
@@ -1767,6 +1821,16 @@ function planForLesson(n) {
 /* Переключение LESSON на другой урок. Шаговые флаги глобальные (относятся к
    текущему LESSON.id), поэтому при переходе поднимаем их из progressByLesson,
    иначе новый урок унаследовал бы прогресс предыдущего. */
+/* Тихо сделать урок n текущим (без перехода по экранам) — нужно, когда раздел
+   тренажёра открыт из «Избранного»: видео должно уйти с номером своего урока. */
+function setLessonQuiet(n) {
+  if (LESSON && (LESSON.id || 1) === n) return;
+  if (n === 1 && LESSON_ONE) { LESSON = LESSON_ONE; }
+  else { var pl = planForLesson(n); if (!pl) return; LESSON = planToLesson(pl, n); }
+  var pr = (state.progressByLesson && state.progressByLesson[n]) || {};
+  state.lectureViewed = !!pr.lecture; state.quizDone = !!pr.quiz; state.warmupsDone = !!pr.warmups; state.songDone = !!pr.song;
+}
+
 function switchToLesson(n, plan) {
   stopAllMedia();
   LESSON = planToLesson(plan, n);

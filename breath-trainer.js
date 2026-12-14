@@ -382,7 +382,7 @@
   function renderDone() {
     // 22.11: дизайн один в один с «Тест пройден»; значок — иконка раздела
     var s = section(), n = s.exercises.length;
-    var back = TR.preview ? "Назад к заставкам" : TR.from === "warmups" ? "К распевкам" : "К разделам";
+    var back = TR.preview ? "Назад к заставкам" : TR.from === "warmups" ? "К распевкам" : TR.from === "favorites" ? "К избранному" : "К разделам";
     var full = TR.preview || sectionFull(s);
     app.innerHTML =
       '<div class="quiz-result-screen tr-done">' +
@@ -395,7 +395,7 @@
         '<button type="button" class="cta terra qr-cta" id="tr-done-ok">' + back + "</button>" +
       "</div>";
     wireActs();
-    document.getElementById("tr-done-ok").addEventListener("click", function () { if (TR.preview) { TR.preview = false; go("admin-screens"); return; } go(TR.from === "warmups" ? "warmups" : "trainer"); });
+    document.getElementById("tr-done-ok").addEventListener("click", function () { if (TR.preview) { TR.preview = false; go("admin-screens"); return; } go(TR.from === "warmups" || TR.from === "favorites" ? TR.from : "trainer"); });
     if (window.trackEv && !TR.preview) trackEv("trainer_section_done", { section: s.id, full: full });
     // конфетти — только если все буквы раздела сделаны и видео ушло Николаю
     if (TR.doneFoil && full && window.playFoilConfetti) window.playFoilConfetti(app.querySelector(".tr-done"));
@@ -923,24 +923,32 @@
   window.trainerBackTarget = function () {
     if (state.screen === "trainer-rec") return "trainer-ex";
     if (state.screen === "trainer-done" && TR.preview) { TR.preview = false; return "admin-screens"; }
-    if (state.screen === "trainer-ex" || state.screen === "trainer-done") return TR.from === "warmups" ? "warmups" : "trainer";
+    if (state.screen === "trainer-ex" || state.screen === "trainer-done") return TR.from === "warmups" || TR.from === "favorites" ? TR.from : "trainer";
     return TR.from || "profile";
   };
   /* Список разделов внутри «Распевок» урока (renderWarmups в app.js) */
-  window.trainerSectionsHtml = function () {
-    var done = todayList(), html = "";
-    SECTIONS.forEach(function (s) {
-      var n = s.exercises.length;
-      var all = s.exercises.every(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
-      html += '<button type="button" class="tr-card tone-' + s.tone + '" data-tr-open="' + s.id + '">' +
+  /* Карточка раздела + звезда «в избранное» (15.12) — и в «Распевках», и в «Избранном» */
+  function trSectionCard(s, done) {
+    var n = s.exercises.length;
+    var all = s.exercises.every(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
+    return '<div class="tr-card-wrap"><button type="button" class="tr-card tone-' + s.tone + '" data-tr-open="' + s.id + '">' +
         '<span class="tr-card-ic">' + ico(s.icon) + "</span>" +
         '<span class="tr-card-tx">' +
           '<span class="tr-card-t">' + h(s.title) + (all ? ' <span class="tr-card-ok">' + ico("check", 14) + "сегодня</span>" : "") + "</span>" +
           '<span class="tr-card-d">' + h(s.desc) + "</span>" +
           '<span class="tr-card-m">' + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · " + n + " мин · фон " + s.mood + "</span>" +
-        "</span></button>";
-    });
+        "</span></button>" +
+        (window.trFavBtnHtml ? trFavBtnHtml("tr:" + s.id, s.title, 1) : "") +
+      "</div>";
+  }
+  window.trainerSectionsHtml = function () {
+    var done = todayList(), html = "";
+    SECTIONS.forEach(function (s) { html += trSectionCard(s, done); });
     return '<div class="tr-in-warmups">' + html + "</div>";
+  };
+  window.trainerFavCardHtml = function (sid) {
+    var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
+    return s ? trSectionCard(s, todayList()) : "";
   };
   /* Разрешение камеры заранее: карточка в «Распевках». Окно iPhone
      «Разрешить доступ к камере» появляется по кнопке, ответ сохраняется. */

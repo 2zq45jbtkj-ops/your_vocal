@@ -706,10 +706,10 @@
           '<div class="result-title">' + h(s.title) + ": готово</div>" +
           '<div class="result-sub">' + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · " + (sentToday(s.id) ? "видео отправлено Николаю" : "видео Николаю не отправлено") + "</div>" +
         "</div>" +
-        '<button type="button" class="cta terra qr-cta" id="vt-done-ok">К распевкам</button>' +
+        '<button type="button" class="cta terra qr-cta" id="vt-done-ok">' + (VT.from === "favorites" ? "К избранному" : "К распевкам") + "</button>" +
       "</div>";
     wireActs();
-    on("vt-done-ok", function () { go("warmups"); });
+    on("vt-done-ok", function () { go(VT.from === "favorites" ? "favorites" : "warmups"); });
     if (window.trackEv) trackEv("vt_section_done", { section: s.id, full: full });
     if (VT.doneFoil && full && window.playFoilConfetti) window.playFoilConfetti(app.querySelector(".tr-done"));
     VT.doneFoil = false;
@@ -734,7 +734,7 @@
   };
   window.voiceTrainerBackTarget = function () {
     if (state.screen === "vt-rec") { VT.recPh = null; return "vt-ex"; }
-    return "warmups";
+    return VT.from === "favorites" ? "favorites" : "warmups";
   };
   window.voiceSectionsHtml = function () {
     var done = todayList(), st = streak();
@@ -743,21 +743,29 @@
       '<div class="tr-tempo vt-voice" role="group" aria-label="Голос" style="margin:12px 0;">' +
         ["high", "low"].map(function (v) { return '<button type="button" data-vt-voice-l="' + v + '"' + (VT.voice === v ? ' class="on"' : "") + ">" + VOICES[v].label + "</button>"; }).join("") +
       "</div>";
-    SECTIONS.forEach(function (s) {
-      var n = s.exercises.length, lv = [];
-      s.exercises.forEach(function (x) { x.lvl.forEach(function (l) { lv.push(l); }); });
-      var all = s.exercises.every(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
-      html += '<button type="button" class="tr-card tone-' + s.tone + '" data-vt-open="' + s.id + '">' +
+    SECTIONS.forEach(function (s) { html += vtSectionCard(s, done); });
+    return '<div class="tr-in-warmups">' + html + "</div>";
+  };
+  /* Карточка раздела + звезда «в избранное» (15.12) */
+  function vtSectionCard(s, done) {
+    var n = s.exercises.length, lv = [];
+    s.exercises.forEach(function (x) { x.lvl.forEach(function (l) { lv.push(l); }); });
+    var all = s.exercises.every(function (x) { return done.indexOf(s.id + ":" + x.id) !== -1; });
+    return '<div class="tr-card-wrap"><button type="button" class="tr-card tone-' + s.tone + '" data-vt-open="' + s.id + '">' +
         '<span class="tr-card-ic">' + svg(s.icon) + "</span>" +
         '<span class="tr-card-tx"><span class="tr-card-t">' + h(s.title) + (all ? ' <span class="tr-card-ok">' + svg(IC.check, 14) + "сегодня</span>" : "") + "</span>" +
           '<span class="tr-card-d">' + h(s.desc) + "</span>" +
           '<span class="tr-card-m">' + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · громкость " + Math.min.apply(null, lv) + "–" + Math.max.apply(null, lv) + "</span>" +
-        "</span></button>";
-    });
-    return '<div class="tr-in-warmups">' + html + "</div>";
+        "</span></button>" +
+        (window.trFavBtnHtml ? trFavBtnHtml("vt:" + s.id, s.title, 2) : "") +
+      "</div>";
+  }
+  window.voiceFavCardHtml = function (sid) {
+    var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
+    return s ? vtSectionCard(s, todayList()) : "";
   };
   window.voiceWireSections = function () {
-    each("[data-vt-open]", function (b) { VT.sid = b.getAttribute("data-vt-open"); VT.exIdx = 0; VT.paused = false; VT.recPh = null; go("vt-ex"); });
+    each("[data-vt-open]", function (b) { VT.from = state.screen === "favorites" ? "favorites" : "warmups"; VT.sid = b.getAttribute("data-vt-open"); VT.exIdx = 0; VT.paused = false; VT.recPh = null; go("vt-ex"); });
     each("[data-vt-voice-l]", function (b) { VT.voice = b.getAttribute("data-vt-voice-l"); ls(VOICE_KEY, VT.voice); render(); });
     if (window.segEnhance) segEnhance();
   };
