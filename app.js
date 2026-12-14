@@ -1273,10 +1273,11 @@ function renderFavorites() {
     var m = key.match(/^(tr|vt):(.+)$/);
     if (!m) return;
     var fav = s.favorites[key] || {};
-    var html = m[1] === "tr" ? (window.trainerFavCardHtml ? trainerFavCardHtml(m[2]) : "") : (window.voiceFavCardHtml ? voiceFavCardHtml(m[2]) : "");
+    var lbl = fav.lessonTitle || "";
+    var html = m[1] === "tr" ? (window.trainerFavCardHtml ? trainerFavCardHtml(m[2], lbl) : "") : (window.voiceFavCardHtml ? voiceFavCardHtml(m[2], lbl) : "");
     if (!html) return;
     trCount++;
-    trCards += '<div class="fav-tr-item" data-fav-lesson="' + (fav.lessonN || 1) + '"><div class="fav-item-sub fav-tr-sub">Урок ' + (fav.lessonN || 1) + " · " + esc(fav.lessonTitle || "") + "</div>" + html + "</div>";
+    trCards += '<div class="fav-tr-item" data-fav-lesson="' + (fav.lessonN || 1) + '">' + html + "</div>";
   });
   if (trCards) cards = '<div class="tr-in-warmups fav-tr-list">' + trCards + "</div>" + cards;
 

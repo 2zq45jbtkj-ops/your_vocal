@@ -760,9 +760,16 @@
         (window.trFavBtnHtml ? trFavBtnHtml("vt:" + s.id, s.title, 2) : "") +
       "</div>";
   }
-  window.voiceFavCardHtml = function (sid) {
+  window.voiceFavCardHtml = function (sid, lessonLabel) {
     var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
-    return s ? vtSectionCard(s, todayList()) : "";
+    if (!s) return "";
+    var n = s.exercises.length;
+    return '<div class="tr-card-wrap tr-compact"><button type="button" class="tr-card tone-' + s.tone + '" data-vt-open="' + s.id + '">' +
+        '<span class="tr-card-ic">' + svg(s.icon) + "</span>" +
+        '<span class="tr-card-tx"><span class="tr-card-t">' + h(s.title) + "</span>" +
+          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + "</span></span></button>" +
+        (window.trFavBtnHtml ? trFavBtnHtml("vt:" + s.id, s.title, 2) : "") +
+      "</div>";
   };
   window.voiceWireSections = function () {
     each("[data-vt-open]", function (b) { VT.from = state.screen === "favorites" ? "favorites" : "warmups"; VT.sid = b.getAttribute("data-vt-open"); VT.exIdx = 0; VT.paused = false; VT.recPh = null; go("vt-ex"); });

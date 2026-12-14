@@ -1630,7 +1630,14 @@ button.ls-tile:active { transform: scale(.97); }
 .tr-fav svg { width: 18px; height: 18px; }
 .fav-tr-list { margin-bottom: 14px; }
 .fav-tr-sub { margin: 0 4px 6px; }
-.fav-tr-item + .fav-tr-item { margin-top: 12px; }
+.fav-tr-item + .fav-tr-item { margin-top: 10px; }
+/* компактные строки в «Избранных распевках» */
+.tr-compact > .tr-card { align-items: center; padding: 12px 64px 12px 12px; border-radius: 20px; }
+.tr-compact .tr-card-ic { width: 44px; height: 44px; border-radius: 14px; }
+.tr-compact .tr-card-tx { gap: 2px; }
+.tr-compact .tr-card-t { font-size: 16px; }
+.tr-compact .tr-card-m { margin-top: 0; font-weight: 600; }
+.tr-compact .tr-fav { top: calc(50% - 20px); }
 
 /* 15.12 (Николай): свечение на 20% тише и в 3 раза медленнее — почти незаметное.
    По периметру дизайнерских рамок («Сейчас» в «Уроках» и

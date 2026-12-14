@@ -946,9 +946,17 @@
     SECTIONS.forEach(function (s) { html += trSectionCard(s, done); });
     return '<div class="tr-in-warmups">' + html + "</div>";
   };
-  window.trainerFavCardHtml = function (sid) {
+  /* 15.12: компактная строка для «Избранных распевок» — без описания */
+  window.trainerFavCardHtml = function (sid, lessonLabel) {
     var s = SECTIONS.filter(function (x) { return x.id === sid; })[0];
-    return s ? trSectionCard(s, todayList()) : "";
+    if (!s) return "";
+    var n = s.exercises.length;
+    return '<div class="tr-card-wrap tr-compact"><button type="button" class="tr-card tone-' + s.tone + '" data-tr-open="' + s.id + '">' +
+        '<span class="tr-card-ic">' + ico(s.icon) + "</span>" +
+        '<span class="tr-card-tx"><span class="tr-card-t">' + h(s.title) + "</span>" +
+          '<span class="tr-card-m">' + (lessonLabel ? h(lessonLabel) + " · " : "") + n + " мин</span></span></button>" +
+        (window.trFavBtnHtml ? trFavBtnHtml("tr:" + s.id, s.title, 1) : "") +
+      "</div>";
   };
   /* Разрешение камеры заранее: карточка в «Распевках». Окно iPhone
      «Разрешить доступ к камере» появляется по кнопке, ответ сохраняется. */
