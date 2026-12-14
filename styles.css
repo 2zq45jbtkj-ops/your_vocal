@@ -1605,16 +1605,14 @@ button.ls-tile:active { transform: scale(.97); }
   font: 700 11.5px 'Inter', sans-serif; }
 .ls-badge-ok, .ls-badge-cnt { background: oklch(57.2% 0.115 43.1 / .18); color: var(--terra); }
 .ls-badge-ok { padding: 0; }
-.ls-badge-hw { background: oklch(63.7% 0.052 233.5 / .2); color: oklch(72% 0.07 235); }
-html:not(.dark) .ls-badge-hw { color: oklch(45% 0.09 235); }
+.ls-badge-hw { background: oklch(63.7% 0.052 233.5 / .2); color: var(--blue); }
 .ls-badge-lock { color: var(--locked); }
 .ls-num { margin-top: 11px; font: 700 11.5px 'Inter', sans-serif; color: var(--gray); }
 .ls-name { font: 700 15.5px/1.2 'Manrope', sans-serif; color: var(--ink); }
 .ls-locked:not(.ls-nextt) .ls-name { color: var(--tx3); }
 .ls-st { margin-top: 3px; font: 500 12.5px 'Inter', sans-serif; color: var(--gray); }
 .ls-current .ls-st { color: var(--terra); }
-.ls-review .ls-st { color: oklch(72% 0.07 235); }
-html:not(.dark) .ls-review .ls-st { color: oklch(45% 0.09 235); }
+.ls-review .ls-st { color: var(--blue); }
 .ls-nextt .ls-st { color: var(--tx3); }
 .ls-segs { margin-top: auto; width: 100%; display: flex; gap: 4px; }
 .ls-segs span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
@@ -1623,10 +1621,13 @@ html:not(.dark) .ls-review .ls-st { color: oklch(45% 0.09 235); }
 
 /* 15.12: звезда «в избранное» на разделах тренажёров распевок */
 .tr-card-wrap { position: relative; }
-.tr-card-wrap > .tr-card { padding-right: 58px; }
-.tr-fav { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 50%; padding: 0;
-  display: flex; align-items: center; justify-content: center; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tr-fav svg { width: 22px; height: 22px; }
+.tr-card-wrap > .tr-card { padding-right: 64px; }
+/* звезда — в круглой выпуклой кнопке, отмеченная «продавливается» (как в плеере распевок) */
+.tr-fav { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; padding: 0;
+  display: flex; align-items: center; justify-content: center; background: var(--bg); box-shadow: var(--raised-sm);
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: box-shadow .18s; }
+.tr-fav.on { box-shadow: var(--inset-sm); }
+.tr-fav svg { width: 18px; height: 18px; }
 .fav-tr-list { margin-bottom: 14px; }
 .fav-tr-sub { margin: 0 4px 6px; }
 .fav-tr-item + .fav-tr-item { margin-top: 12px; }

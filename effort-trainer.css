@@ -1,6 +1,6 @@
 /* «Сила голоса»: громкометр в распевках и разметка усилия в песне (effort-trainer.js).
    Шкала — те же клетки и нюансы, что в лекции (effort-anim.css). */
-.mt-rec { --tr-c: #AE5F3F; --tr-on: #fff; }
+.mt-rec { --tr-c: var(--terra); --tr-on: #fff; }
 .mt-head { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; }
 .mt-time { flex: none; font: 600 13px 'JetBrains Mono', monospace; color: #FF8A80; padding: 0 4px; }
 .mt-view { padding-top: 8px; }

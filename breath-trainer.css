@@ -3,8 +3,10 @@
 .tr-screen button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .tone-terra { --tr-c: var(--terra); --tr-on: var(--white-text); --tr-soft: color-mix(in srgb, var(--terra) 16%, transparent); --tr-acc: var(--terra); }
 .tone-blue { --tr-c: var(--blue); --tr-on: var(--white-text); --tr-soft: color-mix(in srgb, var(--blue) 15%, transparent); --tr-acc: var(--blue); }
-.tone-sky { --tr-c: #8FB0C4; --tr-on: #12171C; --tr-soft: color-mix(in srgb, #8FB0C4 18%, transparent); --tr-acc: var(--blue); }
-.tone-sand { --tr-c: #D6A289; --tr-on: #12171C; --tr-soft: color-mix(in srgb, #D6A289 20%, transparent); --tr-acc: var(--terra); }
+/* 15.12 (Николай): только два фирменных цвета — терракота #AF5F3D и пыльно-голубой #6C91A6.
+   Бывшие «небесный» и «песочный» тона приведены к ним же. */
+.tone-sky { --tr-c: var(--blue); --tr-on: var(--white-text); --tr-soft: color-mix(in srgb, var(--blue) 15%, transparent); --tr-acc: var(--blue); }
+.tone-sand { --tr-c: var(--terra); --tr-on: var(--white-text); --tr-soft: color-mix(in srgb, var(--terra) 16%, transparent); --tr-acc: var(--terra); }
 
 .tr-kicker { font: 700 12px 'Manrope', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--gray); }
 .tr-head { padding: 0 2px; }
@@ -16,13 +18,15 @@
 .tr-today b { font-weight: 700; }
 .tr-today span { font-weight: 700; color: var(--terra); white-space: nowrap; }
 
-.tr-card { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 20px; border: 0; background: var(--tr-soft); color: var(--ink); text-align: left; width: 100%; }
-.tr-card-ic { width: 48px; height: 48px; flex: none; border-radius: 14px; background: var(--tr-c); color: var(--tr-on); display: flex; align-items: center; justify-content: center; }
+.tr-card { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: 22px; border: 0; background: var(--bg); box-shadow: var(--raised); color: var(--ink); text-align: left; width: 100%; cursor: pointer; transition: transform .14s, box-shadow .14s; -webkit-tap-highlight-color: transparent; }
+.tr-card:active { transform: scale(.985); box-shadow: var(--inset-sm); }
+.tr-card-ic { width: 48px; height: 48px; flex: none; border-radius: 15px; background: var(--tr-c); color: var(--tr-on); display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--tr-c) 35%, transparent), inset 0 1px 0 oklch(100% 0 0 / .18); }
 .tr-card-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .tr-card-t { font: 800 17px 'Manrope', sans-serif; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tr-card-ok { display: inline-flex; align-items: center; gap: 3px; font: 700 12px 'Inter', sans-serif; color: var(--blue); }
 .tr-card-d { font: 400 14px/1.35 'Inter', sans-serif; color: var(--tx3); }
-.tr-card-m { font: 700 13px 'Inter', sans-serif; color: var(--tr-acc); }
+.tr-card-m { font: 600 12.5px 'Inter', sans-serif; color: var(--tr-acc); margin-top: 2px; }
 
 /* экран упражнения */
 .tr-ex { padding-left: 0; padding-right: 0; gap: 0; }
@@ -114,13 +118,13 @@
 .tr-cam.tr-play { transform: none; object-fit: contain; background: #000; }
 .tr-guide { position: absolute; left: 12%; right: 12%; top: 5%; bottom: 7%; border: 2px dashed rgba(242,236,231,.55); border-radius: 26px 26px 10px 10px; transition: border-color .3s; pointer-events: none; }
 .tr-guide.ok { border-color: #7FC8A0; border-style: solid; }
-.tr-guide.bad { border-color: #D6A289; }
+.tr-guide.bad { border-color: var(--terra); }
 .tr-guide-line { position: absolute; left: -12%; right: -12%; height: 0; border-top: 2px solid rgba(242,236,231,.7); }
 .tr-guide.ok .tr-guide-line { border-color: #7FC8A0; }
 .tr-guide-line.top { top: 0; } .tr-guide-line.bot { bottom: 0; }
 .tr-guide-line span { position: absolute; right: 8px; top: -22px; font: 700 12px 'Inter', sans-serif; color: #F2ECE7; background: rgba(14,18,22,.55); padding: 2px 8px; border-radius: 8px; }
 .tr-guide-line.bot span { top: 4px; }
-.tr-sh-line { position: absolute; height: 4px; margin-top: -2px; border-radius: 2px; background: #8FB0C4; box-shadow: 0 0 10px rgba(143,176,196,.8); opacity: 0; transition: top .1s linear, background .2s; pointer-events: none; }
+.tr-sh-line { position: absolute; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--blue); box-shadow: 0 0 10px rgba(108,145,166,.8); opacity: 0; transition: top .1s linear, background .2s; pointer-events: none; }
 .tr-sh-line.up { background: #E0784F; box-shadow: 0 0 14px rgba(224,120,79,.9); }
 .tr-sh-base { position: absolute; left: 6%; right: 6%; height: 0; border-top: 2px dashed rgba(143,176,196,.55); opacity: 0; transition: top .3s, opacity .3s; pointer-events: none; }
 .tr-rec-top { position: absolute; left: 10px; right: 10px; top: 10px; display: flex; align-items: center; gap: 8px; }
