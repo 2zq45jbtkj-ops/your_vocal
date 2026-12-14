@@ -1110,8 +1110,7 @@ function coursesApplyFilter(f) {
   state.coursesFilter = f || null;
   root.setAttribute("data-filter", f || "all");
   var idx = f === "progress" ? 1 : f === "done" ? 2 : 0;
-  var pill = root.querySelector(".ls-seg-pill");
-  if (pill) pill.style.transform = "translateX(" + (idx * 100) + "%)";
+  lsSegMove(root, idx, !root._lsInit);
   Array.prototype.forEach.call(root.querySelectorAll(".ls-seg button"), function (b, i) { b.classList.toggle("on", i === idx); });
   var any = false;
   Array.prototype.forEach.call(root.querySelectorAll(".ls-sec"), function (sec) {
@@ -1127,6 +1126,54 @@ function coursesApplyFilter(f) {
     empty.hidden = any;
     empty.textContent = f === "progress" ? "Пока нет начатых тем — начни любую открытую" : "Здесь появятся темы, которые ты пройдёшь полностью";
   }
+}
+
+/* Плашка переключателя — тем же движением, что и в Dock: пружина 460 мс,
+   по переключателю можно вести пальцем, при отпускании встаёт на ближайший. */
+var lsSegDrag = { just: false };
+function lsSegMove(root, idx, animate) {
+  var seg = root.querySelector(".ls-seg"), pill = seg && seg.querySelector(".ls-seg-pill");
+  if (!pill) return;
+  var btns = seg.querySelectorAll("button"), b = btns[idx];
+  if (!b || !b.offsetWidth) return;
+  var fromX = pill.offsetLeft, toX = b.offsetLeft;
+  pill.style.width = b.offsetWidth + "px";
+  pill.style.left = toX + "px";
+  if (animate && Math.abs(fromX - toX) > 1 && pill.animate && !dockReducedMotion()) {
+    pill.getAnimations && pill.getAnimations().forEach(function (a) { a.cancel(); });
+    pill.animate([{ left: fromX + "px" }, { left: toX + "px" }], { duration: 460, easing: DOCK_SPRING });
+  }
+}
+function bindLsSegDrag(seg) {
+  var pill = seg.querySelector(".ls-seg-pill"), btns = seg.querySelectorAll("button"), drag = null;
+  seg.addEventListener("pointerdown", function (e) { drag = { id: e.pointerId, sx: e.clientX, bx: pill.offsetLeft, moved: false }; });
+  seg.addEventListener("pointermove", function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx;
+    if (!drag.moved) {
+      if (Math.abs(dx) < 6) return;
+      drag.moved = true;
+      try { seg.setPointerCapture(e.pointerId); } catch (_) {}
+      pill.getAnimations && pill.getAnimations().forEach(function (a) { a.cancel(); });
+      pill.style.transition = "transform .15s";
+      pill.style.transform = "scale(1.06)";
+    }
+    var min = btns[0].offsetLeft, max = btns[btns.length - 1].offsetLeft;
+    pill.style.left = Math.max(min, Math.min(max, drag.bx + dx)) + "px";
+  });
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var d = drag; drag = null;
+    if (!d.moved) return;
+    pill.style.transform = "";
+    lsSegDrag.just = true;
+    setTimeout(function () { lsSegDrag.just = false; }, 50);
+    var x = pill.offsetLeft, best = 0;
+    Array.prototype.forEach.call(btns, function (b, i) { if (Math.abs(b.offsetLeft - x) < Math.abs(btns[best].offsetLeft - x)) best = i; });
+    coursesApplyFilter(btns[best].getAttribute("data-f") || null);
+  }
+  seg.addEventListener("pointerup", end);
+  seg.addEventListener("pointercancel", end);
 }
 
 function renderCourses() {
@@ -1155,10 +1202,13 @@ function renderCourses() {
       '<div class="ls-empty" hidden></div>' +
     "</div>";
   wireActs();
-  if (f) {
-    var pill = app.querySelector(".ls-seg-pill");
-    if (pill) { pill.style.transition = "none"; coursesApplyFilter(f); pill.offsetWidth; pill.style.transition = ""; }
-  }
+  var root = app.querySelector(".ls-root");
+  lsSegMove(root, 0, false);
+  root._lsInit = true;
+  if (f) coursesApplyFilter(f);
+  root._lsInit = false;
+  var seg = app.querySelector(".ls-seg");
+  if (seg) bindLsSegDrag(seg);
 }
 
 /* ---------- избранные распевки: тот же плеер урока + снятие звезды с undo (1:1 по макету) ---------- */
@@ -6968,7 +7018,7 @@ var ACTS = {
   "filter-inprogress": function () { state.coursesFilter = state.coursesFilter === "inProgress" ? null : "inProgress"; render(); },
   "filter-completed": function () { state.coursesFilter = state.coursesFilter === "completed" ? null : "completed"; render(); },
   "go-favorites": function () { go("favorites"); },
-  "courses-filter": function (el) { coursesApplyFilter(el.getAttribute("data-f") || null); },
+  "courses-filter": function (el) { if (lsSegDrag.just) return; coursesApplyFilter(el.getAttribute("data-f") || null); },
   /* 15.12: шаги на карточке «Сейчас» нажимаются — сразу в выбранный шаг урока */
   "courses-step": function (el) {
     var n = parseInt(el.getAttribute("data-lesson-num"), 10) || 1;

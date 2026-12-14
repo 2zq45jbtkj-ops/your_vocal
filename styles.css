@@ -1537,8 +1537,10 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 .ls-root .courses-title { font-size: 30px; }
 .ls-sub { margin-top: 6px; font: 500 15px/1.35 'Inter', sans-serif; color: var(--gray); }
 .ls-seg { position: relative; display: flex; margin: 18px 18px 0; padding: 4px; height: 44px; border-radius: 22px; box-shadow: var(--inset-sm); }
+.ls-seg { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .ls-seg-pill { position: absolute; top: 4px; left: 4px; bottom: 4px; width: calc((100% - 8px) / 3); border-radius: 18px;
-  background: var(--bg); box-shadow: var(--raised-sm); transition: transform .32s cubic-bezier(.3,.8,.3,1); }
+  background: var(--bg); box-shadow: var(--raised-sm); pointer-events: none; }
+.ls-seg button { z-index: 1; -webkit-tap-highlight-color: transparent; transition: color .3s; }
 .ls-seg button { position: relative; flex: 1; border: 0; background: none; font: 600 13.5px 'Inter', sans-serif; color: var(--gray); cursor: pointer; transition: color .2s; }
 .ls-seg button.on { color: var(--ink); }
 .ls-hero { margin: 18px 18px 0; padding: 1.5px; border-radius: 28px;
