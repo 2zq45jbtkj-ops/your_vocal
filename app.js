@@ -1038,8 +1038,8 @@ function coursesHeroHtml(cur) {
   var chip = sub ? '<span class="ls-chip">' + lsSvg(/мин/.test(sub) ? LS_ICO_CLOCK : LS_ICO_LIST, 14) + esc(sub) + "</span>" : "";
   var steps = LS_STEP_KEYS.map(function (k, i) {
     var st = cur.flags[k] ? "done" : i === cur.step ? "now" : "next";
-    return '<div class="ls-step ' + st + '"><span class="ls-step-dot">' + lsSvg(st === "done" ? LS_ICO_CHECK : LS_STEP_ICONS[i], 20) + "</span>" +
-      '<span class="ls-step-l">' + LS_STEP_LABELS[i] + "</span></div>";
+    return '<button type="button" class="ls-step ' + st + '" data-act="courses-step" data-lesson-num="' + n + '" data-step="' + k + '" aria-label="' + LS_STEP_LABELS[i] + '"><span class="ls-step-dot">' + lsSvg(st === "done" ? LS_ICO_CHECK : LS_STEP_ICONS[i], 20) + "</span>" +
+      '<span class="ls-step-l">' + LS_STEP_LABELS[i] + "</span></button>";
   }).join("");
   var fill = Math.max(0, Math.min(3, cur.step)) / 3 * 75;
   var btn = cur.step === 0 ? (cur.flags.lecture ? "Продолжить лекцию" : "Начать урок")
@@ -6969,6 +6969,15 @@ var ACTS = {
   "filter-completed": function () { state.coursesFilter = state.coursesFilter === "completed" ? null : "completed"; render(); },
   "go-favorites": function () { go("favorites"); },
   "courses-filter": function (el) { coursesApplyFilter(el.getAttribute("data-f") || null); },
+  /* 15.12: шаги на карточке «Сейчас» нажимаются — сразу в выбранный шаг урока */
+  "courses-step": function (el) {
+    var n = parseInt(el.getAttribute("data-lesson-num"), 10) || 1;
+    var k = el.getAttribute("data-step");
+    if (!(LESSON && n === (LESSON.id || 1))) openLessonByNumber(n);
+    if (!(LESSON && n === (LESSON.id || 1))) return;
+    var f = ACTS["go-" + (k === "warmups" ? "warmups" : k)];
+    if (f) f(); else go(k);
+  },
   "courses-continue": function (el) {
     var n = parseInt(el.getAttribute("data-lesson-num"), 10) || 1;
     if (!(LESSON && n === (LESSON.id || 1))) openLessonByNumber(n);

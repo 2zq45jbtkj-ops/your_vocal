@@ -1556,7 +1556,9 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 .ls-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 18px; }
 .ls-line { position: absolute; left: 12.5%; width: 75%; top: 20px; height: 3px; border-radius: 2px; background: var(--line); }
 .ls-line-on { background: var(--terra); transition: width .4s; }
-.ls-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ls-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+.ls-step:active .ls-step-dot { transform: scale(.92); }
+.ls-step-dot { transition: transform .14s; }
 .ls-step-dot { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
   background: var(--bg); border: 2px solid var(--line); color: var(--locked); }
 .ls-step.done .ls-step-dot { background: var(--terra); border-color: var(--terra); color: #fff; }
