@@ -195,9 +195,10 @@ export default async function handler(req) {
     if (kind === "quiz") {
       var sc = (form.get("score") || "").toString(), tt = (form.get("total") || "").toString();
       var det = (form.get("details") || "").toString();
-      title = "Тест: " + sc + " из " + tt;
+      var att = Number(form.get("attempt")) || 0;
+      title = "Тест" + (att > 1 ? " (попытка " + att + ")" : "") + ": " + sc + " из " + tt;
       body = det;
-      meta = { score: Number(sc) || 0, total: Number(tt) || 0 };
+      meta = { score: Number(sc) || 0, total: Number(tt) || 0, attempt: att || 1 };
     } else if (kind === "song-marks") {
       title = (form.get("marksTitle") || "").toString().slice(0, 60) || "Разметка дыхания в песне";
       body = (form.get("text") || "").toString();
@@ -244,11 +245,13 @@ export default async function handler(req) {
       var total = form.get("total");
       var details = (form.get("details") || "").toString();
       var msg = "📝 Тест пройден\n" + head + "\nРезультат: " + score + "/" + total;
-      if (details) msg += "\n\nОшибки:\n" + details;
+      var att2 = Number(form.get("attempt")) || 0;
+      if (att2 > 1) msg += "\nПопытка " + att2;
+      if (details) msg += "\n\nОтветы:\n" + details;
       var r = await tgSendMessage(token, chatId, msg);
       if (!r.ok) return json({ ok: false, error: r.description || "Telegram отклонил сообщение" }, 502);
       if (r.result) await rememberMessage(r.result.message_id, tagKey).catch(function () {});
-      await save("test", "Тест: " + score + " из " + total, details ? "Ошибки:\n" + details : "");
+      await save("test", "Тест: " + score + " из " + total, details ? "Ответы:\n" + details : "");
       return json({ ok: true });
     }
 

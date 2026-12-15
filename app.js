@@ -135,7 +135,7 @@ function saveState() {
       accessToken: state.accessToken,
       tgId: state.tgId, chatId: state.chatId, firstName: state.firstName, lastName: state.lastName,
       birthDate: state.birthDate,
-      quizIndex: state.quizIndex, quizAnswers: state.quizAnswers,
+      quizIndex: state.quizIndex, quizAnswers: state.quizAnswers, quizAnsByLesson: state.quizAnsByLesson, quizTryByLesson: state.quizTryByLesson,
       quizScore: state.quizScore, quizDone: state.quizDone,
       warmupsDone: state.warmupsDone, songDone: state.songDone,
       lectureViewed: state.lectureViewed, celebrated: state.celebrated,
@@ -377,18 +377,17 @@ function readVideoMeta(file) {
   });
 }
 
-function submitQuizResult(score, total, wrongDetails) {
+function submitQuizResult(score, total, details, attempt) {
   var f = baseSubmitFields();
   f.append("kind", "quiz");
   f.append("score", score);
   f.append("total", total);
-  if (wrongDetails && wrongDetails.length) {
-    var lines = wrongDetails.map(function (w, i) {
-      var block = "❌ Вопрос " + (i + 1) + ": " + w.q +
-        "\n   Ответ ученика: " + w.chosen +
-        "\n   Правильный ответ: " + w.correct;
-      if (w.explain) block += "\n   Почему: " + w.explain;
-      return block;
+  if (attempt) f.append("attempt", attempt);
+  if (details && details.length) {
+    var lines = details.map(function (w, i) {
+      return w.ok
+        ? "✅ " + (i + 1) + ". " + w.q + "\n   Ответ: " + w.chosen
+        : "❌ " + (i + 1) + ". " + w.q + "\n   Ответ ученика: " + w.chosen + "\n   Правильный ответ: " + w.correct;
     });
     f.append("details", lines.join("\n\n"));
   }
@@ -1858,7 +1857,7 @@ function switchToLesson(n, plan) {
   state.songDone = !!pr.song;
   state.quizIndex = 0;
   state.quizScore = 0;
-  state.quizAnswers = new Array(quizQuestions().length).fill(null);
+  restoreQuizAnswers(n);
   go("lesson-home");
 }
 
@@ -1866,7 +1865,7 @@ function openLessonByNumber(n) {
   if (n === (LESSON && LESSON.id || 1)) { go("lesson-home"); return; }
 
   // Урок 1 — единственный с собственным файлом и аудио; возвращаемся к нему из кэша
-  if (n === 1 && LESSON_ONE) { stopAllMedia(); LESSON = LESSON_ONE; go("lesson-home"); return; }
+  if (n === 1 && LESSON_ONE) { stopAllMedia(); LESSON = LESSON_ONE; restoreQuizAnswers(1); go("lesson-home"); return; }
 
   var plan = planForLesson(n);
   if (plan) { switchToLesson(n, plan); return; }
@@ -5012,6 +5011,25 @@ function renderDock() {
   });
 }
 
+/* 15.12: страховка дока. Тренажёры (дыхание, голос, замер), караоке и др.
+   перерисовывают экран сами через app.innerHTML — без render(), и док
+   стирался (смена буквы в тренажёре, запись, отзыв). Теперь после любой
+   перерисовки #app док возвращается, если на этом экране он положен. */
+(function () {
+  if (!window.MutationObserver) return;
+  var queued = false;
+  new MutationObserver(function () {
+    if (queued) return;
+    queued = true;
+    Promise.resolve().then(function () {
+      queued = false;
+      if (NO_DOCK_SCREENS.indexOf(state.screen) !== -1) return;
+      if (app.querySelector(":scope > .dock")) return;
+      renderDock();
+    });
+  }).observe(app, { childList: true });
+})();
+
 // ---------- анимация дока (вариант «Ж + И», 20.11) ----------
 // Док перерисовывается заново на каждом render(), поэтому позицию плашки
 // помним снаружи (dockDragState.lastX) и при новой отрисовке ведём её
@@ -5284,11 +5302,63 @@ function quizQuestions() {
   return LESSON.quizNew.questions.concat(state._lectureLevel === "deep" ? (LESSON.quizNew.deep || []) : []);
 }
 
+/* 15.12: маленькое кольцо теста в шапке, справа на уровне «Назад».
+   Кольцо цельное, без зазоров: подряд идущие вопросы одного состояния
+   рисуются одной дугой. Голубой — верно, терракота — ошибка, приглушённый —
+   ещё без ответа. В центре: сколько отвечено / сколько всего. */
+function quizRingArc(cls, d0, d1) {
+  var R = 21, C = 25;
+  if (d1 - d0 >= 359.99) return quizRingArc(cls, d0, d0 + 180) + quizRingArc(cls, d0 + 180, d1);
+  var a0 = (d0 - 90) * Math.PI / 180, a1 = (d1 - 90) * Math.PI / 180;
+  return '<path class="qseg ' + cls + '" d="M' + (C + R * Math.cos(a0)).toFixed(2) + " " + (C + R * Math.sin(a0)).toFixed(2) +
+    " A" + R + " " + R + " 0 " + (d1 - d0 > 180 ? 1 : 0) + " 1 " + (C + R * Math.cos(a1)).toFixed(2) + " " + (C + R * Math.sin(a1)).toFixed(2) + '"/>';
+}
+function quizRingHtml(questions) {
+  var n = questions.length, done = 0, step = 360 / n, segs = "", runSt = null, runStart = 0;
+  for (var i = 0; i <= n; i++) {
+    var st = null;
+    if (i < n) {
+      var a = state.quizAnswers[i];
+      st = (a === null || a === undefined) ? "todo" : (a === questions[i].correct ? "ok" : "bad");
+      if (st !== "todo") done++;
+    }
+    if (st !== runSt) {
+      if (runSt) segs += quizRingArc(runSt, runStart * step, i * step);
+      runSt = st; runStart = i;
+    }
+  }
+  return '<div class="qring"><svg viewBox="0 0 50 50">' + segs + "</svg>" +
+    '<span class="qring-num"><b>' + done + "</b>/" + n + "</span></div>";
+}
+/* 15.12: ученик отвечает на вопрос один раз — ответ сразу фиксируется
+   (иначе по цвету кольца можно перебирать варианты до «голубого»).
+   Менять ответы может только Николай. */
+function restoreQuizAnswers(n) {
+  // 15.12: ответы теста хранятся по каждому уроку — выход из урока и возврат
+  // не сбрасывает уже данные ответы (иначе можно было бы перепройти вопрос)
+  var len = quizQuestions().length, saved = state.quizAnsByLesson && state.quizAnsByLesson[n];
+  var arr = new Array(len).fill(null);
+  if (saved) for (var i = 0; i < Math.min(len, saved.length); i++) arr[i] = saved[i];
+  state.quizAnswers = arr;
+}
+function quizExplainHtml(cq, picked) {
+  // 15.12: обратная связь на ошибку — почему выбранный вариант неверный (why[i]),
+  // затем верный ответ и общее пояснение
+  var why = cq.why && picked !== null && picked !== undefined ? cq.why[picked] : "";
+  return '<div class="quiz-explain"><div class="qx-title">Почему так</div>' +
+    '<div class="qx-right">Верный ответ: ' + esc(cq.opts[cq.correct]) + "</div>" +
+    (why ? '<div class="qx-why">' + esc(why) + "</div>" : "") +
+    // если есть разбор выбранного варианта, общее пояснение не повторяем
+    (!why && cq.explain ? '<div class="qx-text">' + esc(cq.explain) + "</div>" : "") + "</div>";
+}
+function quizCanChange() { return !!readAdminKey() || !!state.isAdmin; }
+
 function renderQuiz() {
   var s = state;
   var questions = quizQuestions();
   if (s.quizIndex >= questions.length) s.quizIndex = questions.length - 1;
-  var preview = quizPreview();
+  // 15.12: после ответа всем видно, какой ответ верный, а при ошибке — пояснение
+  var preview = true;
   var cq = questions[s.quizIndex];
   var answered = s.quizAnswers[s.quizIndex];
   var hasAnswer = answered !== null && answered !== undefined;
@@ -5302,37 +5372,33 @@ function renderQuiz() {
       '<div class="quiz-radio"></div><span>' + esc(text) + "</span></div>";
   });
 
-  var answeredCount = s.quizAnswers.filter(function (a) { return a !== null && a !== undefined; }).length;
-  var quizFrac = answeredCount / questions.length;
-  var quizPct = Math.round(quizFrac * 100);
-
   app.innerHTML =
-    stepHeader("Тест", 2) +
+    // 15.12: кольцо прогресса — маленькое, в шапке справа на уровне «Назад»;
+    // секции кольца отмечают верные/неверные ответы. «Далее» — всегда над доком.
+    // 15.12: кольцо прогресса — в шапке справа на уровне «Назад»; «Далее» — всегда над доком
+    stepHeader("Тест", 2).replace(/<\/div>$/, quizRingHtml(questions) + "</div>") +
     '<div class="quiz-body">' +
-      '<div class="quiz-counter-row">' +
-        '<span class="quiz-counter">Вопрос ' + (s.quizIndex + 1) + " из " + questions.length + "</span>" +
-      "</div>" +
-      '<div class="quiz-card">' +
+      // 15.12: строка «Вопрос N из M» убрана — счёт показывает кольцо в шапке
+      '<div class="quiz-card' + (hasAnswer && !quizCanChange() ? " locked" : "") + '">' +
         (cq.anim ? '<div class="banim-mount quiz-anim" data-quiz="' + esc(cq.anim) + '" data-gx="0"></div>' : "") +
         (cq.effort ? '<div class="ef-quiz-mount quiz-anim" data-eff="' + (+cq.effort) + '"></div>' : "") +
         '<div class="quiz-q">' + esc(cq.q) + "</div>" + optsHtml +
-        (preview && hasAnswer && answered !== cq.correct && cq.explain ? '<div class="quiz-explain">' + esc(cq.explain) + "</div>" : "") +
-      "</div>" +
-      '<div class="quiz-ring-big-wrap">' +
-        '<div class="quiz-ring-big" style="background:conic-gradient(oklch(63.7% 0.052 233.5) ' + quizPct + '%, oklch(87% 0.01 70) 0);">' +
-          '<div class="quiz-ring-big-inner"><span>' + (s.quizIndex + 1) + "/" + questions.length + "</span></div>" +
-        "</div>" +
+        (preview && hasAnswer && answered !== cq.correct ? quizExplainHtml(cq, answered) : "") +
       "</div>" +
     "</div>" +
-    '<div class="quiz-cta-wrap"><button id="quiz-next" class="cta' + (isLast ? " terra" : "") + '"' + (hasAnswer ? "" : " disabled") + ">" + (isLast ? "Завершить" : "Далее") + "</button></div>";
+    '<button id="quiz-next" class="cta dock-cta' + (isLast ? " terra" : "") + '"' + (hasAnswer ? "" : " disabled") + ">" + (isLast ? "Завершить" : "Далее") + "</button>";
 
   // 21.11: выбор ответа НЕ перерисовывает экран — меняем только отметки на месте.
   // Раньше полный render() пересобирал страницу (с картинкой/анимацией), высота
   // на миг проседала и страница прыгала вверх. Теперь место нажатия не сдвигается.
   Array.prototype.forEach.call(app.querySelectorAll(".quiz-opt"), function (el) {
     el.addEventListener("click", function () {
+      var prev = state.quizAnswers[state.quizIndex];
+      if (prev !== null && prev !== undefined && !quizCanChange()) return; // ответ уже зафиксирован
       var pick = parseInt(el.getAttribute("data-opt"), 10);
       state.quizAnswers[state.quizIndex] = pick;
+      state.quizAnsByLesson = state.quizAnsByLesson || {};
+      state.quizAnsByLesson[(LESSON && LESSON.id) || 1] = state.quizAnswers.slice();
       saveState();
       answered = pick; hasAnswer = true;
       Array.prototype.forEach.call(app.querySelectorAll(".quiz-opt"), function (o) {
@@ -5344,13 +5410,12 @@ function renderQuiz() {
       if (preview) {
         var card = app.querySelector(".quiz-card");
         var ex = card && card.querySelector(".quiz-explain");
-        if (pick !== cq.correct && cq.explain) {
-          if (!ex && card) { ex = document.createElement("div"); ex.className = "quiz-explain"; ex.textContent = cq.explain; card.appendChild(ex); }
-        } else if (ex) ex.parentNode.removeChild(ex);
+        if (ex) ex.parentNode.removeChild(ex);
+        if (pick !== cq.correct && card) card.insertAdjacentHTML("beforeend", quizExplainHtml(cq, pick));
       }
-      var cnt = state.quizAnswers.filter(function (a) { return a !== null && a !== undefined; }).length;
-      var ring = app.querySelector(".quiz-ring-big");
-      if (ring) ring.style.background = "conic-gradient(oklch(63.7% 0.052 233.5) " + Math.round(cnt / questions.length * 100) + "%, oklch(87% 0.01 70) 0)";
+      var ring = app.querySelector(".qring");
+      if (ring) ring.outerHTML = quizRingHtml(questions);
+      if (!quizCanChange()) { var qcard = app.querySelector(".quiz-card"); if (qcard) qcard.classList.add("locked"); }
       var nb = document.getElementById("quiz-next");
       if (nb) nb.disabled = false;
     });
@@ -5358,28 +5423,30 @@ function renderQuiz() {
   document.getElementById("quiz-next").addEventListener("click", function () {
     if (!hasAnswer) return;
     if (!isLast) { state.quizIndex++; render(); return; }
+    // 15.12: Николаю уходят ВСЕ ответы каждой попытки (и верные, и неверные) —
+    // чтобы видеть ход мысли ученика; повторные попытки тоже отправляются
     var score = 0;
-    var wrongDetails = [];
+    var allDetails = [];
     questions.forEach(function (q, i) {
       var chosen = state.quizAnswers[i];
-      if (chosen === q.correct) {
-        score++;
-      } else {
-        wrongDetails.push({
-          q: q.q,
-          chosen: (chosen === null || chosen === undefined) ? "(не отвечено)" : q.opts[chosen],
-          correct: q.opts[q.correct],
-          explain: q.explain || ""
-        });
-      }
+      var ok = chosen === q.correct;
+      if (ok) score++;
+      allDetails.push({
+        q: q.q, ok: ok,
+        chosen: (chosen === null || chosen === undefined) ? "(не отвечено)" : q.opts[chosen],
+        correct: q.opts[q.correct]
+      });
     });
+    var lessonN = (LESSON && LESSON.id) || 1;
+    state.quizTryByLesson = state.quizTryByLesson || {};
+    state.quizTryByLesson[lessonN] = (state.quizTryByLesson[lessonN] || 0) + 1;
     state.quizDone = true;
     state.quizScore = score;
     firstTry("quiz", score / Math.max(1, questions.length)); // засчитывается только первая попытка
     saveState();
     sendProgressToBaza((LESSON.id || 1), "quiz");
     trackEv("quiz", { lesson: (LESSON.id || 1), score: score, total: questions.length });
-    submitQuizResult(score, questions.length, wrongDetails);
+    submitQuizResult(score, questions.length, allDetails, state.quizTryByLesson[lessonN]);
     state._foilPending = true; // конфетти только сразу после завершения теста
     go("quiz-result");
   });
@@ -5396,7 +5463,11 @@ function renderQuizResult() {
         '<div class="result-title">Тест пройден</div>' +
         '<div class="result-sub">Результат: ' + state.quizScore + " из " + quizQuestions().length + "</div>" +
       "</div>" +
-      '<button class="cta terra qr-cta" data-act="go-warmups-free">Продолжить: распевки</button>' +
+      // 15.12: две кнопки — перепройти тест или идти дальше
+      '<div class="qr-cta qr-row">' +
+        '<button class="cta cta-soft" data-act="quiz-retake">Пройти ещё раз</button>' +
+        '<button class="cta terra" data-act="go-warmups-free">Далее</button>' +
+      "</div>" +
     "</div>";
   wireActs();
   if (state._foilPending && window.playFoilConfetti) {
@@ -7075,6 +7146,16 @@ var ACTS = {
   "go-quiz": function () { go("quiz"); },
   "go-warmups": function () { go("warmups"); },
   "go-warmups-free": function () { go("warmups"); },
+  // 15.12: перепройти тест — на экране чистый лист; прошлая попытка уже ушла Николаю
+  // целиком и хранится у него, первая попытка засчитана в оценку
+  "quiz-retake": function () {
+    var n = (LESSON && LESSON.id) || 1;
+    if (state.quizAnsByLesson) delete state.quizAnsByLesson[n];
+    state.quizAnswers = new Array(quizQuestions().length).fill(null);
+    state.quizIndex = 0;
+    saveState();
+    go("quiz");
+  },
   "go-song": function () { go("song"); },
   "finish-lecture": function () { showStepDone("lecture"); },
   "finish-warmups": function () { state.warmupsDone = true; saveState(); sendProgressToBaza((LESSON.id || 1), "warmups"); showStepDone("warmups"); },

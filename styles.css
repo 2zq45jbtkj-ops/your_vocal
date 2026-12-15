@@ -482,26 +482,23 @@ html.dark, body.dark {
 .bottom-cta .cta { height: 52px; font-size: 15px; }
 
 /* ---------- тест ---------- */
-.quiz-body { padding: 12px 20px 4px; }
+.quiz-body { padding: 12px 20px calc(var(--dock-h, 72px) + 100px); } /* 15.12: место под «Далее» над доком */
 .quiz-counter-row {
   display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
 }
-/* Кольцо и отступы масштабируются от высоты экрана Telegram: на коротких
-   телефонах (SE, mini) кнопка «Далее/Завершить» остаётся над доком без скролла. */
-.quiz-ring-big-wrap {
-  display: flex; justify-content: center;
-  padding: clamp(10px, calc(var(--tg-viewport-stable-height, 100vh) * 0.035), 32px) 0 clamp(6px, calc(var(--tg-viewport-stable-height, 100vh) * 0.02), 16px);
-}
-.quiz-ring-big {
-  --ring: clamp(110px, calc(var(--tg-viewport-stable-height, 100vh) * 0.21), 180px);
-  width: var(--ring); height: var(--ring); border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-}
-.quiz-ring-big-inner {
-  width: calc(var(--ring) * 0.833); height: calc(var(--ring) * 0.833); border-radius: 50%; background: var(--bg);
-  display: flex; align-items: center; justify-content: center;
-}
-.quiz-ring-big-inner span { font: 800 clamp(22px, calc(var(--ring) * 0.17), 30px) 'Manrope', sans-serif; color: var(--ink); }
+/* 15.12: маленькое цельное кольцо в шапке теста, справа на уровне «Назад» */
+.qring { margin-left: auto; position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+.qring svg { width: 100%; height: 100%; display: block; }
+.qseg { fill: none; stroke-width: 4.3; stroke-linecap: butt; transition: stroke .25s; }
+.qseg.todo { stroke: color-mix(in oklab, var(--ink) 15%, transparent); }
+.qseg.ok { stroke: var(--blue); }
+.qseg.bad { stroke: var(--terra); }
+.qring-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font: 600 12px 'Manrope', sans-serif; color: var(--gray); letter-spacing: -.2px; }
+.qring-num b { font-weight: 800; font-size: 15px; color: var(--ink); }
+/* 15.12: ответ ученика зафиксирован — варианты не нажимаются, невыбранные приглушены */
+.quiz-card.locked .quiz-opt { cursor: default; }
+.quiz-card.locked .quiz-opt:not(.sel) { opacity: .5; transition: opacity .2s; }
 .quiz-counter { font-size: 11px; color: var(--gray); font-weight: 600; white-space: nowrap; }
 .quiz-card { background: var(--bg); border: none; border-radius: 20px; padding: 18px; box-shadow: var(--raised-lg); }
 .quiz-q { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 14px; line-height: 1.4; font-family: 'Manrope', sans-serif; }
@@ -509,14 +506,18 @@ html.dark, body.dark {
 .quiz-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--disabled); background: transparent; flex-shrink: 0; }
 .quiz-opt.sel .quiz-radio { border-color: var(--blue); background: var(--blue); }
 .quiz-opt span { font-size: 13px; color: var(--ink); }
-.quiz-opt.right span { color: oklch(72% 0.14 150); font-weight: 600; }
-.quiz-opt.right .quiz-radio { border-color: oklch(65% 0.14 150); background: oklch(65% 0.14 150); }
-.quiz-opt.wrong span { color: oklch(68% 0.15 28); text-decoration: line-through; }
-.quiz-opt.wrong .quiz-radio { border-color: oklch(62% 0.16 28); background: oklch(62% 0.16 28); }
-.quiz-explain { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); font-size: 13px; line-height: 1.45; color: var(--ink); }
+/* 15.12: верно/неверно — фирменные цвета, как в кольце (голубой / терракота) */
+.quiz-opt.right span { color: var(--ink); font-weight: 600; }
+.quiz-opt.right .quiz-radio { border-color: var(--blue); background: var(--blue); }
+.quiz-opt.wrong span { color: var(--terra); text-decoration: line-through; }
+.quiz-opt.wrong .quiz-radio { border-color: var(--terra); background: var(--terra); }
+.quiz-card.locked .quiz-opt.right, .quiz-card.locked .quiz-opt.wrong { opacity: 1; }
+.quiz-explain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg); box-shadow: var(--inset-sm); }
+.qx-title { font: 700 11px 'Manrope', sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--terra); margin-bottom: 6px; }
+.qx-why { font-size: 13px; line-height: 1.5; color: var(--gray); }
+.qx-right { font: 700 13px 'Manrope', sans-serif; color: var(--ink); margin-bottom: 6px; }
+.qx-text { font-size: 13px; line-height: 1.5; color: var(--gray); }
 .quiz-anim { margin: 0 0 12px; }
-.quiz-cta-wrap { padding: 12px 20px 120px; }
-.quiz-cta-wrap .cta { height: 52px; font-size: 15px; }
 .cta.terra { background: var(--terra); }
 .cta.terra:disabled { background: var(--disabled); box-shadow: none; }
 
@@ -555,6 +556,9 @@ html.no-scroll, html.no-scroll body { overflow: hidden; overscroll-behavior: non
   bottom: calc(max(12px, calc(var(--tg-safe-area-inset-bottom, 0px) + 4px)) + var(--dock-h, 72px) + 12px);
   height: 52px; font-size: 15px;
 }
+.qr-row { display: flex; gap: 12px; height: auto; }
+.qr-row .cta { flex: 1; height: 52px; font-size: 15px; }
+.cta.cta-soft { background: var(--bg); color: var(--ink); box-shadow: var(--raised); }
 .result-title { font-size: 21px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
 .result-sub { font-size: 14px; color: var(--gray); }
 

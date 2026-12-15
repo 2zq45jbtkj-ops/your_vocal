@@ -186,7 +186,8 @@
     if (it.body) {
       var long = it.body.length > 260 || it.body.split("\n").length > 5;
       var open = H.open[it.id];
-      var label = it.kind === "quiz" ? "Ошибки" : "";
+      // 15.12: с этой даты в тесте приходят все ответы (✅/❌), раньше — только ошибки
+      var label = it.kind === "quiz" ? (it.body.indexOf("✅") !== -1 || /^\d+\. |^❌ \d+\. /.test(it.body) ? "Ответы" : "Ошибки") : "";
       h += '<div class="hw-body' + (long && !open ? " cut" : "") + '">' + (label ? "<b>" + label + "</b>\n" : "") + esc(it.body) + "</div>";
       if (long) h += '<div class="hw-more" data-hw-more="' + it.id + '">' + (open ? "Свернуть" : "Показать всё") + "</div>";
     } else if (it.kind === "quiz") {

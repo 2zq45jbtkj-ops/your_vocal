@@ -49,7 +49,6 @@
   .quiz-q { font-size: 17px; }
   .quiz-opt { padding: 12px 4px; }
   .quiz-opt span { font-size: 15px; }
-  .quiz-cta-wrap .cta { max-width: 420px; margin-left: auto; margin-right: auto; display: flex; align-items: center; justify-content: center; }
   .warmup-label { font-size: 15px; }
   .warmup-sub, .warmup-how, .warmup-mistake { font-size: 13.5px; }
   .song-hint { font-size: 14px; }
