@@ -26,7 +26,10 @@
 .tr-card-t { font: 800 17px 'Manrope', sans-serif; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tr-card-ok { display: inline-flex; align-items: center; gap: 3px; font: 700 12px 'Inter', sans-serif; color: var(--blue); }
 .tr-card-d { font: 400 14px/1.35 'Inter', sans-serif; color: var(--tx3); }
-.tr-card-m { font: 600 12.5px 'Inter', sans-serif; color: var(--tr-acc); margin-top: 2px; }
+.tr-card-m { font: 600 12.5px 'Inter', sans-serif; color: var(--tr-acc); margin-top: 2px; white-space: nowrap; }
+/* строка «мин · упражнения · фон» — всегда одна строка: внизу карточки она может заходить под пустое место справа от звезды */
+.tr-card-wrap .tr-card-m { margin-right: -50px; }
+@media (max-width: 370px) { .tr-card-m { font-size: 12px; } }
 
 /* экран упражнения */
 .tr-ex { padding-left: 0; padding-right: 0; gap: 0; }

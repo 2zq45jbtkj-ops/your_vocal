@@ -171,7 +171,7 @@
         '<span class="tr-card-tx">' +
           '<span class="tr-card-t">' + h(s.title) + (all ? ' <span class="tr-card-ok">' + ico("check", 14) + "сегодня</span>" : "") + "</span>" +
           '<span class="tr-card-d">' + h(s.desc) + "</span>" +
-          '<span class="tr-card-m">' + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · " + n + " мин · фон " + s.mood + "</span>" +
+          '<span class="tr-card-m">' + n + " мин · " + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · фон " + s.mood + "</span>" +
         "</span></button>";
     });
     html += "</div>";
@@ -937,7 +937,7 @@
         '<span class="tr-card-tx">' +
           '<span class="tr-card-t">' + h(s.title) + (all ? ' <span class="tr-card-ok">' + ico("check", 14) + "сегодня</span>" : "") + "</span>" +
           '<span class="tr-card-d">' + h(s.desc) + "</span>" +
-          '<span class="tr-card-m">' + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · " + n + " мин · фон " + s.mood + "</span>" +
+          '<span class="tr-card-m">' + n + " мин · " + n + " " + pl(n, "упражнение", "упражнения", "упражнений") + " · фон " + s.mood + "</span>" +
         "</span></button>" +
         (window.trFavBtnHtml ? trFavBtnHtml("tr:" + s.id, s.title, 1) : "") +
       "</div>";
