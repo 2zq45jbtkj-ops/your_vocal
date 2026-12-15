@@ -174,12 +174,12 @@ html:not(.dark) .cab-kar-halo { opacity: .75; }
   box-shadow: inset 0 1.5px 1px oklch(100% 0 0 / .75), inset 0 -1.5px 1px oklch(100% 0 0 / .25), inset 0 0 0 1px oklch(100% 0 0 / .28), 0 14px 30px oklch(25% 0.02 30 / .3);
   transition: transform .14s; -webkit-tap-highlight-color: transparent; }
 .cab-kar-btn:active { transform: scale(.98); }
-.cab-kar-lava { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(1.4px) saturate(1.15); pointer-events: none; }
+.cab-kar-lava { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(3.5px) saturate(1.1); pointer-events: none; } /* 15.12: стекло матовее на 30% */
 .cab-kar-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, rgba(22,14,14,.62), rgba(22,14,14,.38) 50%, rgba(22,14,14,.08) 82%); }
 .cab-kar-glass { position: absolute; inset: 0; z-index: 2; border-radius: 22px; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% -20%, rgba(255,255,255,.32), transparent 55%), radial-gradient(60% 120% at 100% 50%, rgba(255,255,255,.10), transparent 60%), rgba(255,255,255,.06);
-  box-shadow: inset 0 0 22px rgba(255,255,255,.16); }
+  background: radial-gradient(120% 90% at 50% -20%, rgba(255,255,255,.32), transparent 55%), radial-gradient(60% 120% at 100% 50%, rgba(255,255,255,.10), transparent 60%), rgba(255,255,255,.11);
+  box-shadow: inset 0 0 26px rgba(255,255,255,.21); }
 .cab-kar-ic { width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; z-index: 3;
   background: linear-gradient(160deg, rgba(255,255,255,.34), rgba(255,255,255,.12));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.16), 0 4px 10px rgba(40,20,10,.18);
