@@ -2613,8 +2613,13 @@ function renderCabMain(data) {
   return '<div class="cab-tiles">' + lessonsTile + hwTile + "</div>" +
     '<button class="cta terra cab-cta" data-act="cab-renew">Пополнить уроки</button>' +
     // Караоке — яркой кнопкой над «Мой голос» (20.11): раньше пряталось строкой в списке
-    '<button class="cab-kar-btn" data-act="cab-karaoke" aria-label="Караоке — мои треки"><span class="cab-kar-ic">' + CAB_ICO_KARAOKE_W + '</span>' +
-      '<span class="cab-kar-txt"><b>Караоке</b><span>Мои треки: пой под минус с текстом</span></span><span class="cab-kar-go">›</span></button>' +
+    // 15.12: «Жидкое стекло + лава-лампа» — под стеклом сливаются терракотовые и голубые капли, вокруг — их свечение
+    '<div class="cab-kar-wrap">' + cabLava("kh", true) +
+    '<button class="cab-kar-btn" data-act="cab-karaoke" aria-label="Караоке — мои треки">' + cabLava("kl", false) +
+      '<span class="cab-kar-shade"></span><span class="cab-kar-glass"></span>' +
+      '<span class="cab-kar-ic">' + CAB_ICO_KARAOKE_W + '</span>' +
+      '<span class="cab-kar-txt"><b>Караоке</b><span>Мои треки: пой под минус с текстом</span></span>' +
+      '<span class="cab-kar-go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></div>' +
     '<div class="cab-card cab-rows">' +
       '<div class="cab-row" data-act="cab-voice"><div class="cab-ico">' + CAB_ICO_VOICE + '</div><div class="cab-row-txt"><b>Мой голос</b><div>Тип голоса, диапазон и цель</div></div><div class="cab-chev">›</div></div>' +
       '<div class="cab-row" data-act="cab-wheel"><div class="cab-ico">' + CAB_ICO_WHEEL + '</div><div class="cab-row-txt"><b>Колесо баланса</b><div>' + srezLine + '</div></div><div class="cab-chev">›</div></div>' +
@@ -2626,6 +2631,20 @@ function renderCabMain(data) {
 var CAB_ICO_VOICE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="9" y="3" width="6" height="11" rx="3" stroke="var(--terra)" stroke-width="1.8"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke="var(--terra)" stroke-width="1.8" stroke-linecap="round"/></svg>';
 var CAB_ICO_BYLO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 9v-2M7 10v-4M10 9v-2M14 17v-2M17 19v-6M20 17v-2" stroke="var(--terra)" stroke-width="1.8" stroke-linecap="round"/></svg>';
 var CAB_ICO_PITCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 17c2.5 0 3-4 5.5-4s3 3 5.5 3 3-7 7-7" stroke="var(--terra)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="1.6" fill="var(--terra)"/></svg>';
+// 15.12: лава-лампа для кнопки «Караоке» (SVG-капли + «goo»-фильтр, капли сливаются)
+var CAB_LAVA_BLOBS = [[40,80,34,"o",1,14,0],[105,30,24,"o",2,11,-3],[170,90,30,"o",3,16,-6],[150,10,20,"o",1,12,-9],
+  [235,-6,32,"b",2,15,-2],[300,78,30,"b",1,13,-5],[205,45,22,"b",3,10,-1],[345,20,24,"b",3,17,-8],[270,40,16,"o",2,9,-4]];
+function cabLava(id, halo) {
+  var g = CAB_LAVA_BLOBS.map(function (b) {
+    return '<g style="animation:cabLava' + b[4] + ' ' + b[5] + 's ease-in-out ' + b[6] + 's infinite"><circle cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="url(#' + id + b[3] + ')"/></g>';
+  }).join("");
+  return '<svg class="' + (halo ? "cab-kar-halo" : "cab-kar-lava") + '" viewBox="0 0 354 74" preserveAspectRatio="none" aria-hidden="true"><defs>' +
+    '<radialGradient id="' + id + 'o" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#FFB27A"/><stop offset=".6" stop-color="#E0743F"/><stop offset="1" stop-color="#A9532F"/></radialGradient>' +
+    '<radialGradient id="' + id + 'b" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#BFE2F2"/><stop offset=".6" stop-color="#7FAAC2"/><stop offset="1" stop-color="#4F7F99"/></radialGradient>' +
+    '<filter id="' + id + 'g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur in="SourceGraphic" stdDeviation="9" result="b"/>' +
+    '<feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" result="m"/><feComposite in="SourceGraphic" in2="m" operator="atop"/></filter>' +
+    '</defs><g filter="url(#' + id + 'g)">' + g + '</g></svg>';
+}
 var CAB_ICO_KARAOKE_W = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l11-2v13" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="#fff" stroke-width="2"/><circle cx="17" cy="16" r="3" stroke="#fff" stroke-width="2"/></svg>';
 var CAB_ICO_KARAOKE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l11-2v13" stroke="var(--terra)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="var(--terra)" stroke-width="1.8"/><circle cx="17" cy="16" r="3" stroke="var(--terra)" stroke-width="1.8"/></svg>';
 var CAB_ICO_WHEEL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><polygon points="12,3 20.5,9 17.5,19.5 6.5,19.5 3.5,9" stroke="var(--blue)" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,8 16,10.5 14.5,15.5 9,15 8,10.5" fill="var(--blue)" fill-opacity=".3" stroke="var(--blue)" stroke-width="1.4"/></svg>';
