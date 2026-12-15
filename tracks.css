@@ -189,6 +189,20 @@ html:not(.dark) .cab-kar-halo { opacity: .75; }
 .cab-kar-txt span { display: block; font: 500 12.5px Inter, sans-serif; opacity: .92; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cab-kar-go { width: 30px; height: 30px; border-radius: 15px; flex-shrink: 0; position: relative; z-index: 3; display: flex; align-items: center; justify-content: center;
   background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+/* 15.12: вариант «Шёлк» (сейчас в Кабинете) — складки ткани, нарисованы в SVG, медленно текут */
+.cab-kar-btn.cab-kar-silkbtn { background: #3A1C14;
+  box-shadow: -10px 12px 26px rgba(175,95,61,.42), 10px 12px 26px rgba(108,145,166,.36); }
+.cab-kar-silk { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cab-kar-silkbtn .cab-kar-shade { background: linear-gradient(90deg, rgba(28,12,8,.5), rgba(28,12,8,.2) 50%, transparent 78%); }
+.cab-kar-grain { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; opacity: .22; mix-blend-mode: overlay; }
+.cab-kar-gloss { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .55;
+  background: linear-gradient(168deg, rgba(255,255,255,.34), rgba(255,255,255,.06) 40%, rgba(255,255,255,0) 55%); }
+.cab-kar-edge { position: absolute; inset: 0; border-radius: 22px; z-index: 2; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2), inset 0 -10px 18px rgba(30,15,10,.18); }
+@keyframes sk1 { 0%, 100% { transform: translate(-40px, 0) scaleY(1); } 25% { transform: translate(-5px, -5px) scaleY(1.08); } 50% { transform: translate(30px, 4px) scaleY(.94); } 75% { transform: translate(0, 6px) scaleY(1.05); } }
+@keyframes sk2 { 0%, 100% { transform: translate(35px, 3px) scaleY(.95); } 25% { transform: translate(5px, -6px) scaleY(1.06); } 50% { transform: translate(-35px, -3px) scaleY(1); } 75% { transform: translate(-5px, 5px) scaleY(1.08); } }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(354px); } }
+@media (prefers-reduced-motion: reduce) { .cab-kar-silk g, .cab-kar-silk rect { animation: none !important; } }
 @keyframes cabLava1 { 0%, 100% { transform: translate(0, 22px); } 50% { transform: translate(16px, -40px); } }
 @keyframes cabLava2 { 0%, 100% { transform: translate(0, -20px); } 50% { transform: translate(-18px, 44px); } }
 @keyframes cabLava3 { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(22px, -36px); } 66% { transform: translate(-16px, 26px); } }
