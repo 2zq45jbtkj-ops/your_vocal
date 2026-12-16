@@ -3,7 +3,8 @@
    GET ?student=<skey>      — все сдачи ученика (лекция → песня → распевки → караоке)
    POST {action:"check"|"uncheck", id}
    POST {action:"checkAll", skey}
-   POST {action:"reply", id, text} — ответ уходит ученику в чат с ботом, сдача — «проверено» */
+   POST {action:"reply", id, text} — ответ уходит ученику в чат с ботом, сдача — «проверено»
+   POST {action:"notify", to:"teacher"|chat_id, text} — сообщение из календаря базы */
 
 import { db, json, isAdminReq } from "./_db.js";
 import { ensureHw, HW_CATS, fileUrl } from "./_hw.js";
@@ -48,6 +49,18 @@ export default async function handler(req) {
       if (!r || !r.ok) return json({ ok: false, error: (r && r.description) || "Telegram не доставил" }, 502);
       await sql`UPDATE hw_items SET status = 'checked', checked_at = now(),
         reply = CASE WHEN reply = '' THEN ${text} ELSE reply || E'\n\n' || ${text} END WHERE id = ${id}`;
+      return json({ ok: true });
+    }
+    /* 16.12: сообщения из календаря базы (baza-dannih) — накладки в расписании
+       Николаю и «урок перенесён» ученику. Ключ бота живёт здесь, база шлёт через нас.
+       to: "teacher" → ADMIN_CHAT_ID, иначе числовой chat_id ученика. */
+    if (b.action === "notify") {
+      var nt = String(b.text || "").trim().slice(0, 3500);
+      var to = b.to === "teacher" ? String(process.env.ADMIN_CHAT_ID || "") : String(b.to || "");
+      if (!nt || !/^-?\d{5,}$/.test(to)) return json({ ok: false, error: "to/text" }, 400);
+      var nr = await tgApi(String(process.env.TELEGRAM_BOT_TOKEN || "").trim(), "sendMessage", { chat_id: to, text: nt })
+        .catch(function () { return null; });
+      if (!nr || !nr.ok) return json({ ok: false, error: (nr && nr.description) || "Telegram не доставил" }, 502);
       return json({ ok: true });
     }
     return json({ ok: false, error: "Неизвестное действие" }, 400);
