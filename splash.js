@@ -145,6 +145,8 @@
       // сразу в цвет приложения, а iOS просим перерисовать верх (лёгкий сдвиг прокрутки).
       try {
         var appBg = getComputedStyle(document.body).backgroundColor;
+        // 17.12: в тёмной теме body прозрачный (под ним слой свечения) — берём цвет у <html>
+        if (!appBg || appBg === "transparent" || /rgba\([^)]*,\s*0\)$/.test(appBg)) appBg = getComputedStyle(document.documentElement).backgroundColor;
         var st = "var(--sp-top,env(safe-area-inset-top,0px))";
         root.style.background = "linear-gradient(180deg," + appBg + " 0," + appBg + " calc(" + st + " + 10px),rgba(0,0,0,0) calc(" + st + " + 90px))," +
           "radial-gradient(90% 70% at 100% 100%, rgba(150,78,48,.85) 0%, rgba(150,78,48,0) 70%)," +
