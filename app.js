@@ -496,6 +496,7 @@ function backTarget() {
     case "admin-today": return "admin-hub";
     case "admin-active": return "admin-hub";
     case "admin-money": return "admin-hub";
+    case "admin-baza": return "admin-hub";
     case "book": return window.GUEST_ON ? "courses" : "profile";
     case "mentor": return window.GUEST_ON ? "courses" : "profile";
     case "admin-mentors": return "admin-hub";
@@ -4077,6 +4078,7 @@ function renderAdminHub() {
   var items = [
     { label: "Сегодня", act: "admin-hub-today", icon: ADM_ICONS["Сегодня"], badge: waiting, badgeColor: "oklch(70% 0.13 80)",
       sub: d ? (d.lessons.length + " " + plural(d.lessons.length, "урок", "урока", "уроков") + " сегодня" + (waiting ? " · ждут: чеки " + d.receipts.length + ", вопросы " + d.questions : "")) : "Уроки дня, чеки и вопросы, которые ждут" },
+    { label: "База учеников", act: "admin-hub-baza", icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><ellipse cx="8" cy="4" rx="5" ry="1.9" stroke="var(--gray)" stroke-width="1.4"/><path d="M3 4v8c0 1 2.2 1.9 5 1.9s5-.9 5-1.9V4M3 8c0 1 2.2 1.9 5 1.9S13 9 13 8" stroke="var(--gray)" stroke-width="1.4"/><circle cx="8" cy="8.2" r=".01" stroke="var(--terra)" stroke-width="2.4" stroke-linecap="round"/></svg>', sub: "Карточки учеников, дневник занятий, календарь с ЛЗ — как на компьютере" },
     { label: "Расписание", act: "admin-hub-week", icon: ADM_ICONS["Расписание"], sub: "Неделя сеткой: твои уроки, студия, обед и английский" },
     { label: "Действующие ученики", act: "admin-hub-active", icon: ADM_ICONS["Выбор ученика"], badge: hwNew,
       sub: hwNew ? "Новых ДЗ: " + hwNew + " · абонементы, дни рождения, караоке" : "Домашние задания, абонементы, урок глазами ученика, караоке" },
@@ -4264,6 +4266,20 @@ function loadAdminMoney() {
     if (state.screen === "admin-money") render();
   }, function () { state._admMoneyBusy = false; state.adminMoney = { ok: false }; if (state.screen === "admin-money") render(); });
 }
+/* 16.12: «База учеников» — мобильная версия baza-dannih прямо в приложении.
+   Вход без пароля: токен преподавателя (тот же, с которым админка ходит в базу)
+   передаётся в хвосте адреса #t=…; база кладёт его к себе и стирает из адреса. */
+function renderAdminBaza() {
+  var url = "https://baza-dannih.vercel.app/?m=1" + (state._siteAuth ? "#t=" + encodeURIComponent(state._siteAuth) : "");
+  app.innerHTML =
+    '<div class="top pb8">' + backBtn("back") +
+      '<div><div class="top-title lg">База учеников</div><div class="top-sub">Как на компьютере</div></div>' +
+    "</div>" +
+    '<iframe src="' + esc(url) + '" title="База учеников" allow="clipboard-write; microphone; autoplay" ' +
+      'style="display:block;width:100%;height:calc(100vh - 84px);height:calc(100dvh - 84px);border:0;background:#1d2024;"></iframe>';
+  wireActs();
+}
+
 function renderAdminMoney() {
   loadAdminMoney();
   var d = state.adminMoney, body;
@@ -7221,6 +7237,7 @@ var ACTS = {
   "admin-hub-active": function () { go("admin-active"); },
   "admin-hub-hw": function () { if (window.ADMHW) ADMHW.filter = "new"; go("admin-hw"); },
   "admin-hub-money": function () { state.adminMoney = null; go("admin-money"); },
+  "admin-hub-baza": function () { go("admin-baza"); },
   "admin-hub-week": function () { state.adminWeek = null; state.admMove = null; go("admin-week"); },
   "admin-week-prev": function () { shiftAdminWeek(-7); },
   "admin-week-next": function () { shiftAdminWeek(7); },
@@ -7360,6 +7377,7 @@ function render() {
     case "admin-today": renderAdminToday(); break;
     case "admin-active": renderAdminActive(); break;
     case "admin-money": renderAdminMoney(); break;
+    case "admin-baza": renderAdminBaza(); break;
     case "book": renderBook(); break;
     case "mentor": if (window.renderMentor) renderMentor(); break;
     case "admin-mentors": if (window.renderAdminMentors) renderAdminMentors(); break;
