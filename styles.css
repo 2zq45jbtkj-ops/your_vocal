@@ -1702,7 +1702,7 @@ button.ls-tile:active { transform: scale(.97); }
    ночь — тёмно-синее небо со звёздами и луной с кратерами слева. */
 .dn { width: 60px; height: 30px; border-radius: 15px; position: relative; flex-shrink: 0; overflow: hidden; isolation: isolate;
   box-shadow: 0 4px 10px rgb(40 50 90 / .25), inset 0 1px 2px rgb(0 0 0 / .12); }
-.dn > i { position: absolute; display: block; font-style: normal; transition: opacity .6s ease, transform .6s cubic-bezier(.6,.05,.3,1), left .6s cubic-bezier(.6,.05,.3,1); }
+.dn > i { position: absolute; display: block; font-style: normal; transition: opacity .42s ease, transform .42s cubic-bezier(.6,.05,.3,1), left .42s cubic-bezier(.6,.05,.3,1), box-shadow .42s ease; }
 .dn-day { inset: 0; background: linear-gradient(90deg, #14B7F2 0%, #48CBF5 55%, #9BE6FA 100%); }
 .dn-night { inset: 0; opacity: 0; background: linear-gradient(90deg, #3D3874 0%, #27235A 50%, #191542 100%); }
 .dn-cl { width: 13px; height: 7px; left: 6px; top: 6px; }
@@ -1717,7 +1717,7 @@ button.ls-tile:active { transform: scale(.97); }
     radial-gradient(circle at 77% 82%, #fff 0 .5px, transparent 1px); }
 .dn-knob { width: 24px; height: 24px; top: 3px; left: 33px; border-radius: 50%; background: #fff;
   box-shadow: 0 0 6px 2px rgb(255 255 255 / .9), 0 0 14px 5px rgb(170 235 255 / .75); }
-.dn-moon { position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .6s ease;
+.dn-moon { position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .42s ease;
   background:
     radial-gradient(circle at 38% 30%, #E4D9E0 0 2.2px, transparent 2.6px),
     radial-gradient(circle at 66% 50%, #E4D9E0 0 3.2px, transparent 3.6px),
@@ -1733,6 +1733,6 @@ button.ls-tile:active { transform: scale(.97); }
 .dn.night .dn-moon { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .dn > i, .dn-moon { transition: none; } }
 /* 17.12 (Николай): обычные ползунки в «Ещё» — того же размера, что «день/ночь» */
-.more-item .toggle-pill { width: 60px; height: 30px; border-radius: 15px; }
-.more-item .toggle-dot { width: 24px; height: 24px; top: 3px; left: 3px; transition: left .35s cubic-bezier(.6,.05,.3,1); }
+.more-item .toggle-pill { width: 60px; height: 30px; border-radius: 15px; transition: background .42s ease; }
+.more-item .toggle-dot { width: 24px; height: 24px; top: 3px; left: 3px; transition: left .42s cubic-bezier(.6,.05,.3,1); }
 .more-item .toggle-pill.on .toggle-dot { left: 33px; }

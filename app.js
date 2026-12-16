@@ -3586,11 +3586,18 @@ function renderMore() {
       if (idx === 0) {
         // сначала доигрываем анимацию день↔ночь, потом меняем тему
         var dn = el.querySelector(".dn");
-        if (dn && !dn._busy) { dn._busy = true; dn.classList.toggle("night"); setTimeout(toggleDarkMode, 620); }
+        if (dn && !dn._busy) { dn._busy = true; dn.classList.toggle("night"); setTimeout(toggleDarkMode, 440); }
         else if (!dn) toggleDarkMode();
         return;
       }
-      if (idx === 1) { state.notifOn = !state.notifOn; saveState(); render(); return; }
+      if (idx === 1) {
+        // как у «день/ночь»: сначала ползунок доезжает, потом сохраняем
+        var tp = el.querySelector(".toggle-pill");
+        if (tp && tp._busy) return;
+        if (tp) { tp._busy = true; tp.classList.toggle("on"); }
+        setTimeout(function () { state.notifOn = !state.notifOn; saveState(); render(); }, tp ? 440 : 0);
+        return;
+      }
       // Дальше — по флагу самого пункта, а не по его номеру: номер «Сбросить»
       // съезжает, как только в список добавят ещё один пункт выше.
       if (item.reset) { resetProgress(); return; }
