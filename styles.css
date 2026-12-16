@@ -1732,3 +1732,7 @@ button.ls-tile:active { transform: scale(.97); }
 .dn.night .dn-knob { left: 3px; box-shadow: 0 0 0 2px rgb(255 255 255 / .12), 0 0 8px rgb(220 200 255 / .35); }
 .dn.night .dn-moon { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .dn > i, .dn-moon { transition: none; } }
+/* 17.12 (Николай): обычные ползунки в «Ещё» — того же размера, что «день/ночь» */
+.more-item .toggle-pill { width: 60px; height: 30px; border-radius: 15px; }
+.more-item .toggle-dot { width: 24px; height: 24px; top: 3px; left: 3px; transition: left .35s cubic-bezier(.6,.05,.3,1); }
+.more-item .toggle-pill.on .toggle-dot { left: 33px; }
