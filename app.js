@@ -24,7 +24,15 @@ if (BROWSER_MODE) document.documentElement.classList.add("browser-mode");
 // хранилище, отдельное от Safari).
 var LINK_TOKEN = (function () {
   var m = /[?&]k=([0-9a-fA-F-]{36})(?:&|$)/.exec(location.search);
-  return m ? m[1].toLowerCase() : null;
+  if (m) return m[1].toLowerCase();
+  /* 16.12: личная ссылка из бота t.me/your_vocal_teacher_bot?startapp=k_<код>
+     (бесплатный доступ по никнейму) — код приходит в start_param */
+  try {
+    var sp = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initDataUnsafe && Telegram.WebApp.initDataUnsafe.start_param) || "";
+    if (!sp) { var q = new URLSearchParams(location.search); sp = q.get("startapp") || q.get("tgWebAppStartParam") || ""; }
+    var k = /^k_([0-9a-fA-F-]{36})$/.exec(sp);
+    return k ? k[1].toLowerCase() : null;
+  } catch (e) { return null; }
 })();
 if (LINK_TOKEN) {
   try {
@@ -2594,7 +2602,9 @@ function renderCabMain(data) {
   var lessonsTile = '<div class="cab-tile" data-act="cab-lessons">' +
       '<div class="cab-tile-h">Уроки</div>' +
       (sub
-        ? '<div class="cab-big-row"><span class="cab-big">' + sub.lessonsLeft + '</span><span class="cab-big-of">из' + NB + sub.lessonsTotal + "</span></div>" +
+        ? (sub.unlimited
+            ? '<div class="cab-big-row"><span class="cab-big">∞</span></div>'
+            : '<div class="cab-big-row"><span class="cab-big">' + sub.lessonsLeft + '</span><span class="cab-big-of">из' + NB + sub.lessonsTotal + "</span></div>") +
           '<div class="cab-dots">' + slots.map(function (s) { return '<span class="cab-dot ' + s + '"></span>'; }).join("") + "</div>" +
           cabTermLines(sub)
         : '<div class="cab-big-row"><span class="cab-big">0</span></div><div class="cab-term">Абонемента пока нет</div>') +
@@ -2666,11 +2676,11 @@ function renderCabLessons(data) {
       '<div class="cab-card-title">Мои уроки</div>' +
       (slots.length ? '<div class="cab-lessons' + (slots.length > 8 ? " many" : "") + '">' + circles + "</div>" : "") +
       '<div class="cab-left-row"><div>' +
-        '<div class="cab-left">' + (sub ? "Осталось " + left + NB + plural(left, "урок", "урока", "уроков") : "Абонемента пока нет") + "</div>" +
+        '<div class="cab-left">' + (sub && sub.unlimited ? "Без ограничений" : sub ? "Осталось " + left + NB + plural(left, "урок", "урока", "уроков") : "Абонемента пока нет") + "</div>" +
         (up.length ? '<div class="cab-mute">Ближайший: ' + lessonWhen(up[0].at) + "</div>" : "") +
       "</div>" +
-      '<button class="cta terra cab-cta-sm" data-act="cab-renew">Пополнить</button></div>' +
-      '<button class="cta terra" data-act="cab-book" style="margin-top:14px;">Записаться на урок</button>' +
+      (sub && sub.unlimited ? "" : '<button class="cta terra cab-cta-sm" data-act="cab-renew">Пополнить</button>') + "</div>" +
+      (sub && sub.unlimited ? "" : '<button class="cta terra" data-act="cab-book" style="margin-top:14px;">Записаться на урок</button>') +
     "</div>";
 
   var gold = data && data.nextSrez
@@ -2713,9 +2723,12 @@ function cabHistLine(l) {
   else if (l.s === "cx") sub = l.paid ? "урок списан: отмена меньше чем за сутки"
     : (l.teacher ? "отменил Николай, урок не списан" : "урок не списан");
   else if (l.s === "ns") sub = "урок списан";
+  // 16.12: бесплатный доступ — точка это урок в студии или сданное ДЗ
+  if (l.label) sub = l.label;
+  var lab = l.kind === "hw" ? "ДЗ сдано" : (l.kind === "studio" ? "Был на уроке" : CAB_HL[l.s]);
   return '<div class="cab-hl"><div><div class="cab-hl-d">' + cabDayFull(l.day) + "</div>" +
       (sub ? '<div class="cab-hl-s">' + sub + "</div>" : "") + "</div>" +
-    '<span class="cab-hst ' + CAB_HCLS[l.s] + '">' + CAB_HL[l.s] + "</span></div>";
+    '<span class="cab-hst ' + CAB_HCLS[l.s] + '">' + lab + "</span></div>";
 }
 
 function cabHistoryHtml(data) {
@@ -2725,7 +2738,7 @@ function cabHistoryHtml(data) {
   var rows = hist.map(function (h, i) {
     var total = h.lessonsTotal || 0, used = Math.min(h.lessonsUsed || 0, total);
     var one = total === 1;
-    var name = one ? "Разовый урок" : "Абонемент на " + total + NB + plural(total, "урок", "урока", "уроков");
+    var name = h.free ? "Бесплатный доступ · ряд " + h.row : one ? "Разовый урок" : "Абонемент на " + total + NB + plural(total, "урок", "урока", "уроков");
     var lessons = (h.lessons || []).slice();
     if (h.current) {
       var upN = lessons.filter(function (l) { return l.s === "up"; }).length;
@@ -2737,11 +2750,11 @@ function cabHistoryHtml(data) {
     var dated = lessons.filter(function (l) { return l.day; });
     var isOpen = !!open[i];
     return '<div class="cab-hrow2' + (isOpen ? " open" : "") + '">' +
-      '<div class="cab-hrow"><div class="cab-hnum ' + (h.current ? "cur" : "old") + '">' + total + "</div>" +
+      '<div class="cab-hrow"><div class="cab-hnum ' + (h.current ? "cur" : "old") + '">' + (h.free ? "∞" : total) + "</div>" +
         '<div><b class="cab-hname">' + name + "</b>" +
-          '<div class="cab-hs">' + (h.format || 45) + NB + "минут · куплен " + dayMonth(h.bought) + "</div></div>" +
-        '<div class="cab-hr"><div class="cab-hv">пройдено ' + used + " из " + total + "</div>" +
-          '<span class="cab-htag ' + (h.current ? "cur" : "old") + '">' + (h.current ? "Сейчас" : "Завершён") + "</span></div></div>" +
+          '<div class="cab-hs">' + (h.free ? "уроки в студии и сданные ДЗ" : (h.format || 45) + NB + "минут · куплен " + dayMonth(h.bought)) + "</div></div>" +
+        '<div class="cab-hr"><div class="cab-hv">' + (h.free ? "отмечено " : "пройдено ") + used + " из " + total + "</div>" +
+          '<span class="cab-htag ' + (h.current ? "cur" : "old") + '">' + (h.current ? "Сейчас" : (h.free ? "Заполнен" : "Завершён")) + "</span></div></div>" +
       (dots ? '<div class="cab-hdots"' + (dated.length ? ' data-hist-toggle="' + i + '" role="button" aria-expanded="' + isOpen + '"' : "") + ">" + dots + "</div>" : "") +
       (dated.length ? '<div class="cab-hlist">' + dated.map(cabHistLine).join("") + "</div>" : "") +
     "</div>";
@@ -2749,7 +2762,8 @@ function cabHistoryHtml(data) {
   var leg = '<div class="cab-hleg">' + ["ok", "mv", "cx", "ns", "up"].map(function (t) {
     return '<span><div class="cab-hdt ' + CAB_HCLS[t] + '">' + CAB_HSYM[t] + "</div>" + CAB_HL[t] + "</span>";
   }).join("") + "</div>";
-  return '<div class="cab-hsec">История абонементов</div>' + leg +
+  if (hist[0] && hist[0].free) leg = "";
+  return '<div class="cab-hsec">' + (hist[0] && hist[0].free ? "История посещений" : "История абонементов") + "</div>" + leg +
     '<div class="cab-hcard">' + rows + "</div>";
 }
 
