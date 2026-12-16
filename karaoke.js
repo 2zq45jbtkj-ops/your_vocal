@@ -2127,7 +2127,7 @@ function renderKaraokeScreen() {
   }
 }
 
-ACTS["cab-karaoke"] = function () { go("karaoke"); };
+ACTS["cab-karaoke"] = function () { if (typeof karUpdSeen === "function") karUpdSeen(); go("karaoke"); };
 ACTS["admin-hub-karaoke"] = function () { go("admin-karaoke"); };
 
 /* ==========================================================================

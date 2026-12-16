@@ -16,6 +16,8 @@
 
 import { db, json } from "./_db.js";
 import { listCovers } from "./_cover.js";
+import { studentKey } from "./_events.js";
+import { ensureHw } from "./_hw.js";
 
 export const config = { runtime: "edge" };
 
@@ -95,6 +97,11 @@ export default async function handler(req) {
 
   if (req.method === "GET") {
     var url = new URL(req.url);
+    // 17.12: последнее обновление от Николая для кнопки «Караоке»
+    if (url.searchParams.get("updates")) {
+      try { return json(await getUpdates(sql, session, req.headers.get("x-access-token") || "")); }
+      catch (e) { return json({ ok: true, update: null }); }
+    }
     // обложки песен ученика для «Разметки караоке» (Николай, 20.11)
     var cids = url.searchParams.get("covers");
     if (cids) {
@@ -381,6 +388,99 @@ async function saveStu(sql, body, session) {
       "\n\nПроверить: Админ → Разметка караоке → ученик → песня → «Проверить в караоке».");
   }
   return json({ ok: true, stu: { lines: lines, status: status, review: null } });
+}
+
+/* 17.12: «последнее обновление» для кнопки «Караоке» в Кабинете (просьба Николая).
+   Что показываем ученику (только своё, за последние 3 дня, самое свежее):
+   • добавил песню / изменил текст — песни живут в baza-dannih, поэтому храним
+     «снимок» каждой песни (karaoke_song_snap) и замечаем новую песню или новый текст;
+   • расставил / изменил пометки — karaoke_marks.updated_at;
+   • проверил разметку в караоке — karaoke_student_marks.checked_at;
+   • проверил задание — hw_items.checked_at (по ключу ученика). */
+async function ensureSnap(sql) {
+  await sql`CREATE TABLE IF NOT EXISTS karaoke_song_snap (
+    song_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL DEFAULT '',
+    lyr_hash TEXT NOT NULL DEFAULT '',
+    added_at TIMESTAMPTZ,
+    lyr_at TIMESTAMPTZ,
+    seen_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+}
+async function hashText(t) {
+  var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || "")));
+  return Array.from(new Uint8Array(buf)).slice(0, 12).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function songName(s) { return String((s && s.title) || "песня").slice(0, 60); }
+
+async function getUpdates(sql, session, token) {
+  var DAYS = 3, since = new Date(Date.now() - DAYS * 864e5);
+  var list = [];
+  var songs = [];
+  if (session) {
+    try {
+      var r = await fetch(BAZA + "/api/player-tracks", { headers: { "X-Player-Session": session } });
+      if (r.status === 200) songs = (((await r.json()) || {}).songs || []).filter(function (s) { return s && s.id && !s.appHidden; });
+    } catch (e) { /* без песен — только ДЗ */ }
+  }
+  var byId = {}; songs.forEach(function (s) { byId[String(s.id)] = s; });
+  var ids = Object.keys(byId);
+  if (ids.length) {
+    try {
+      await ensureSnap(sql);
+      var snaps = {};
+      (await sql`SELECT * FROM karaoke_song_snap WHERE song_id = ANY(${ids})`).forEach(function (row) { snaps[row.song_id] = row; });
+      var first = !Object.keys(snaps).length;           // первый раз видим песни ученика — просто запоминаем, без «новостей»
+      for (var i = 0; i < ids.length; i++) {
+        var s = byId[ids[i]], h = await hashText(s.lyrics), sn = snaps[ids[i]];
+        var byTeacher = s.addedBy !== "student";
+        if (!sn) {
+          var added = first || !byTeacher ? null : new Date();
+          await sql`INSERT INTO karaoke_song_snap (song_id, title, lyr_hash, added_at) VALUES (${ids[i]}, ${songName(s)}, ${h}, ${added}) ON CONFLICT (song_id) DO NOTHING`;
+          if (added) list.push({ kind: "song", at: added, title: songName(s) });
+        } else {
+          if (sn.lyr_hash !== h) {
+            var lyrAt = sn.lyr_hash && byTeacher ? new Date() : null;
+            await sql`UPDATE karaoke_song_snap SET lyr_hash = ${h}, title = ${songName(s)}, lyr_at = COALESCE(${lyrAt}, lyr_at), seen_at = now() WHERE song_id = ${ids[i]}`;
+            sn.lyr_at = lyrAt || sn.lyr_at;
+          }
+          if (sn.added_at) list.push({ kind: "song", at: new Date(sn.added_at), title: songName(s) });
+          if (sn.lyr_at) list.push({ kind: "text", at: new Date(sn.lyr_at), title: songName(s) });
+        }
+      }
+    } catch (e) { /* без снимков — остальные события */ }
+    try {
+      await ensureTable(sql);
+      (await sql`SELECT song_id, updated_at FROM karaoke_marks WHERE song_id = ANY(${ids}) AND updated_at > ${since}`).forEach(function (row) {
+        list.push({ kind: "marks", at: new Date(row.updated_at), title: songName(byId[row.song_id]) });
+      });
+    } catch (e) { /* ок */ }
+    try {
+      await ensureStu(sql);
+      (await sql`SELECT song_id, song_title, checked_at FROM karaoke_student_marks WHERE song_id = ANY(${ids}) AND status = 'checked' AND checked_at > ${since}`).forEach(function (row) {
+        list.push({ kind: "check-song", at: new Date(row.checked_at), title: songName(byId[row.song_id] || { title: row.song_title }) });
+      });
+    } catch (e) { /* ок */ }
+  }
+  if (token) {
+    try {
+      await ensureHw(sql);
+      var skey = await studentKey(token);
+      (await sql`SELECT checked_at FROM hw_items WHERE skey = ${skey} AND status = 'checked' AND checked_at > ${since} ORDER BY checked_at DESC LIMIT 1`).forEach(function (row) {
+        list.push({ kind: "check-hw", at: new Date(row.checked_at), title: "" });
+      });
+    } catch (e) { /* ок */ }
+  }
+  list = list.filter(function (u) { return u.at > since; }).sort(function (a, b) { return b.at - a.at; });
+  var u = list[0];
+  if (!u) return { ok: true, update: null };
+  var T = "«" + u.title + "»";
+  var text = u.kind === "song" ? "Николай добавил песню " + T
+    : u.kind === "text" ? "Николай обновил текст " + T
+    : u.kind === "marks" ? "Николай обновил пометки " + T
+    : u.kind === "check-song" ? "Николай проверил разметку " + T
+    : "Николай проверил твоё задание";
+  return { ok: true, update: { id: u.kind + ":" + u.at.getTime(), kind: u.kind, at: u.at.toISOString(), text: text } };
 }
 
 // Николай: save — черновик проверки, done — отправить проверку ученику
