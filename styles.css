@@ -1696,3 +1696,39 @@ button.ls-tile:active { transform: scale(.97); }
 .tr-done-badge { position: absolute; top: -6px; left: -6px; z-index: 2; width: 23.3px; height: 23.3px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center; background: var(--terra); box-shadow: 0 0 0 3px var(--bg); }
 .tr-sung-l { font: 500 12px 'Inter', sans-serif; color: var(--gray); }
+
+/* 17.12 (Николай): переключатель темы «день/ночь» в «Ещё» — по его видео:
+   день — голубое небо с облаками и светящимся солнцем справа,
+   ночь — тёмно-синее небо со звёздами и луной с кратерами слева. */
+.dn { width: 60px; height: 30px; border-radius: 15px; position: relative; flex-shrink: 0; overflow: hidden; isolation: isolate;
+  box-shadow: 0 4px 10px rgb(40 50 90 / .25), inset 0 1px 2px rgb(0 0 0 / .12); }
+.dn > i { position: absolute; display: block; font-style: normal; transition: opacity .6s ease, transform .6s cubic-bezier(.6,.05,.3,1), left .6s cubic-bezier(.6,.05,.3,1); }
+.dn-day { inset: 0; background: linear-gradient(90deg, #14B7F2 0%, #48CBF5 55%, #9BE6FA 100%); }
+.dn-night { inset: 0; opacity: 0; background: linear-gradient(90deg, #3D3874 0%, #27235A 50%, #191542 100%); }
+.dn-cl { width: 13px; height: 7px; left: 6px; top: 6px; }
+.dn-cl2 { width: 17px; height: 9px; left: 9px; top: 16px; }
+.dn-cl svg { width: 100%; height: 100%; display: block; }
+.dn-st { inset: 0; opacity: 0; transform: translateY(4px);
+  background:
+    radial-gradient(circle at 70% 26%, #fff 0 .8px, transparent 1.3px),
+    radial-gradient(circle at 84% 52%, #fff 0 .6px, transparent 1.1px),
+    radial-gradient(circle at 63% 74%, #fff 0 .7px, transparent 1.2px),
+    radial-gradient(circle at 92% 78%, #fff 0 .8px, transparent 1.3px),
+    radial-gradient(circle at 77% 82%, #fff 0 .5px, transparent 1px); }
+.dn-knob { width: 24px; height: 24px; top: 3px; left: 33px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 6px 2px rgb(255 255 255 / .9), 0 0 14px 5px rgb(170 235 255 / .75); }
+.dn-moon { position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity .6s ease;
+  background:
+    radial-gradient(circle at 38% 30%, #E4D9E0 0 2.2px, transparent 2.6px),
+    radial-gradient(circle at 66% 50%, #E4D9E0 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 36% 68%, #E4D9E0 0 2.6px, transparent 3px),
+    radial-gradient(circle at 60% 82%, #EBE2E8 0 1.6px, transparent 2px),
+    #F6F1F4;
+  box-shadow: inset -2px 0 3px rgb(150 120 150 / .25), inset 2px 0 0 #F2C9D6; }
+.dn.night .dn-day { opacity: 0; }
+.dn.night .dn-night { opacity: 1; }
+.dn.night .dn-cl { opacity: 0; transform: translateY(14px); }
+.dn.night .dn-st { opacity: 1; transform: none; }
+.dn.night .dn-knob { left: 3px; box-shadow: 0 0 0 2px rgb(255 255 255 / .12), 0 0 8px rgb(220 200 255 / .35); }
+.dn.night .dn-moon { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .dn > i, .dn-moon { transition: none; } }

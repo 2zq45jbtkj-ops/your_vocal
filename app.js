@@ -3501,7 +3501,7 @@ function renderMore() {
   var darkRowIconColor = B, notifIconColor = B, supportIconColor = T;
   var items = [
     {
-      label: "Тёмная тема", isToggle: true, on: s.darkMode,
+      label: "Тёмная тема", isToggle: true, darkToggle: true, on: s.darkMode,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M13.5 9.5A6 6 0 016.5 2.5a6 6 0 108.5 6.9 6 6 0 01-1.5.1z" stroke="' + darkRowIconColor + '" stroke-width="1.4" stroke-linejoin="round"/></svg>',
       iconBg: "var(--bg)"
     },
@@ -3555,7 +3555,12 @@ function renderMore() {
   }
 
   var itemsHtml = items.map(function (item, i) {
-    var right = item.isToggle
+    var CLOUD = '<svg viewBox="0 0 18 9"><path d="M3.5 9a3 3 0 010-6 4.2 4.2 0 018-1.2A3.2 3.2 0 0115 5.2 2 2 0 0115 9z" fill="#fff"/></svg>';
+    var right = item.darkToggle
+      // 17.12 (Николай): «день/ночь» по его видео — луна слева, солнце справа
+      ? '<div class="dn' + (item.on ? " night" : "") + '" role="switch" aria-checked="' + (item.on ? "true" : "false") + '"><i class="dn-day"></i><i class="dn-night"></i>' +
+          '<i class="dn-cl dn-cl1">' + CLOUD + '</i><i class="dn-cl dn-cl2">' + CLOUD + '</i><i class="dn-st"></i><i class="dn-knob"><i class="dn-moon"></i></i></div>'
+      : item.isToggle
       ? '<div class="toggle-pill' + (item.on ? " on" : "") + '"><div class="toggle-dot"></div></div>'
       : (item.isLink ? SVG.chevronRight : "");
     var color = item.danger ? "oklch(58% 0.18 25)" : "var(--ink)"; // выход — красным (15.12, Николай)
@@ -3578,7 +3583,13 @@ function renderMore() {
     el.addEventListener("click", function () {
       var idx = parseInt(el.getAttribute("data-more-idx"), 10);
       var item = items[idx] || {};
-      if (idx === 0) { toggleDarkMode(); return; }
+      if (idx === 0) {
+        // сначала доигрываем анимацию день↔ночь, потом меняем тему
+        var dn = el.querySelector(".dn");
+        if (dn && !dn._busy) { dn._busy = true; dn.classList.toggle("night"); setTimeout(toggleDarkMode, 620); }
+        else if (!dn) toggleDarkMode();
+        return;
+      }
       if (idx === 1) { state.notifOn = !state.notifOn; saveState(); render(); return; }
       // Дальше — по флагу самого пункта, а не по его номеру: номер «Сбросить»
       // съезжает, как только в список добавят ещё один пункт выше.
