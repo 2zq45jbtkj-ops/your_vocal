@@ -346,7 +346,7 @@
     }
     // «Пополнить уроки» у гостя — запись на пробный
     Array.prototype.forEach.call(app.querySelectorAll('[data-act="cab-renew"]'), function (b) {
-      if (b.children.length === 0) b.textContent = b.classList.contains("cab-cta-sm") ? "На пробный" : "Записаться на пробный урок";
+      if (!b.querySelector(":scope > :not(g2-sh)")) b.textContent = b.classList.contains("cab-cta-sm") ? "На пробный" : "Записаться на пробный урок";
     });
     paintDots();
     paintChip();
