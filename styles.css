@@ -46,22 +46,31 @@
    --sh-base/--sh-hi-base каскадируются в --sh-d/--sh-l и во все составные
    тени (--raised, --inset и их варианты) автоматически, отдельно их не переопределяю. */
 html.dark, body.dark {
-  --bg: oklch(28% 0.012 235);
-  --ink: oklch(92% 0.008 235);
-  --gray: oklch(66% 0.01 235);
-  --gray-mute: oklch(66% 0.01 235 / 0.8);
-  --tx3: oklch(82% 0.008 235);
-  --line: oklch(40% 0.012 235);
-  --disabled: oklch(45% 0.01 235);
-  --locked: oklch(50% 0.01 235);
-  --bgmuted: oklch(34% 0.012 235);
-  --dock-bg: oklch(32% 0.012 235);
+  --bg: oklch(17% 0.012 50);
+  --ink: oklch(92% 0.008 60);
+  --gray: oklch(66% 0.01 60);
+  --gray-mute: oklch(66% 0.01 60 / 0.8);
+  --tx3: oklch(82% 0.008 60);
+  --line: oklch(29% 0.012 50);
+  --disabled: oklch(33% 0.012 50);
+  --locked: oklch(46% 0.01 50);
+  --bgmuted: oklch(22% 0.012 50);
+  --dock-bg: oklch(21% 0.012 50);
 
-  --sh-base: 12% 0.01 235;
-  --sh-hi-base: 40% 0.012 235;
-  --sh-d: oklch(var(--sh-base) / 0.55);
+  --sh-base: 7% 0.01 50;
+  --sh-hi-base: 27% 0.012 50;
+  --sh-d: oklch(var(--sh-base) / 0.6);
   --sh-l: oklch(var(--sh-hi-base) / 0.5);
 }
+/* 16.12 (Николай): тёмная тема «Табак» — тёплый коричнево-чёрный фон,
+   терракотовое свечение из левого верхнего угла и пыльно-синее справа. */
+html.dark, body.dark {
+  background: radial-gradient(85% 40% at 0% 0%, rgb(175 95 61 / .5), rgb(175 95 61 / 0) 72%),
+              radial-gradient(75% 35% at 100% 55%, rgb(108 145 166 / .26), rgb(108 145 166 / 0) 72%),
+              var(--bg);
+  background-attachment: fixed;
+}
+html.dark body, html.dark #app, body.dark #app { background: transparent; }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -1553,7 +1562,7 @@ html.dark .cab-zone.on, body.dark .cab-zone.on { background: color-mix(in srgb, 
 .ls-seg button.on { color: var(--ink); }
 .ls-hero { margin: 18px 18px 0; padding: 1.5px; border-radius: 28px;
   background: var(--ls-grad);
-  box-shadow: 0 16px 36px oklch(55% 0.14 30 / .28); }
+  box-shadow: 0 16px 36px oklch(50% 0.05 240 / .26); }
 .ls-hero-in { border-radius: 26.5px; background: var(--bg); padding: 18px 16px 16px; }
 .ls-hero-top { display: flex; align-items: center; gap: 13px; }
 .ls-hero-ic { width: 54px; height: 54px; flex: none; border-radius: 17px; display: flex; align-items: center; justify-content: center; color: #fff;
@@ -1651,7 +1660,7 @@ button.ls-tile:active { transform: scale(.97); }
 .ls-hero, .ls-ring:has(.ls-current) { position: relative; isolation: isolate; }
 .ls-hero::before, .ls-hero::after, .ls-ring:has(.ls-current)::before, .ls-ring:has(.ls-current)::after {
   content: ""; position: absolute; border-radius: inherit; pointer-events: none;
-  background: conic-gradient(from var(--ls-a), transparent 0deg, oklch(66% 0.12 12 / .25) 30deg, oklch(66% 0.12 12 / .8) 70deg, oklch(62% 0.11 330 / .85) 110deg, oklch(60% 0.1 295 / .75) 150deg, oklch(60% 0.1 295 / .25) 190deg, transparent 230deg, transparent 360deg);
+  background: conic-gradient(from var(--ls-a), transparent 0deg, oklch(66% 0.05 233 / .22) 30deg, oklch(66% 0.05 233 / .7) 70deg, oklch(62% 0.055 270 / .6) 115deg, oklch(62% 0.05 345 / .3) 155deg, oklch(60% 0.04 345 / .1) 190deg, transparent 230deg, transparent 360deg);
   animation: lsGlow 27s linear infinite;
 }
 .ls-hero::before, .ls-ring:has(.ls-current)::before { inset: 0; padding: 1.5px; z-index: 1;
