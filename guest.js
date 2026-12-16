@@ -547,7 +547,7 @@
   // со шторкой; в «Пробном режиме» она принадлежит родителю — красим и его.
   function statusBar(dim) {
     var dark = !!(window.state && state.darkMode);
-    var col = dim ? (dark ? "#0E0A08" : "#8E8B86") : (dark ? "#16110E" : "#F1EEE8");
+    var col = dim ? (dark ? "#1C1F20" : "#8E8B86") : (dark ? "#232A2E" : "#F1EEE8");
     var docs = [document];
     try { if (window.__peekFrame && window.parent && window.parent.document) docs.push(window.parent.document); } catch (e) {}
     docs.forEach(function (d) {

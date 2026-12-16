@@ -169,14 +169,14 @@ function applyDarkMode() {
   // Цвет верхнего края (часы на iPhone, значок «ДЗ» на экране «Домой») — под тему
   var tcm = document.querySelector('meta[name="theme-color"]');
   if (tcm && !window.__splashOn && !document.querySelector(".gd-ov")) {
-    tcm.setAttribute("content", state.darkMode ? "#16110E" : "#F1EEE8");
+    tcm.setAttribute("content", state.darkMode ? "#232A2E" : "#F1EEE8");
     // «Пробный режим» с экрана «Домой»: полосу под часами красит meta родителя
-    try { if (window.__peekFrame) { var pm = window.parent.document.querySelector('meta[name="theme-color"]'); if (pm) pm.setAttribute("content", state.darkMode ? "#16110E" : "#F1EEE8"); } } catch (e) {}
+    try { if (window.__peekFrame) { var pm = window.parent.document.querySelector('meta[name="theme-color"]'); if (pm) pm.setAttribute("content", state.darkMode ? "#232A2E" : "#F1EEE8"); } } catch (e) {}
   }
   var htg = window.__peekTg || tg;   // в «Пробном режиме» верх красит родитель (настоящий Telegram)
   if (window.__peekFrame && !window.__splashOn && !document.querySelector(".gd-ov")) {
     try {
-      var pd0 = window.parent.document, pcol = state.darkMode ? "#16110E" : "#F1EEE8";
+      var pd0 = window.parent.document, pcol = state.darkMode ? "#232A2E" : "#F1EEE8";
       var pw = pd0.getElementById("peek-wrap"); if (pw) pw.style.background = pcol;
       // iOS красит полосу под часами по фону страницы-родителя — фон родителя = фон приложения
       pd0.documentElement.style.backgroundColor = pcol; if (pd0.body) pd0.body.style.backgroundColor = pcol;
@@ -184,8 +184,8 @@ function applyDarkMode() {
   }
   if (htg) {
     try {
-      htg.setHeaderColor(state.darkMode ? "#16110E" : "#F1EEE8");
-      htg.setBackgroundColor(state.darkMode ? "#16110E" : "#F1EEE8");
+      htg.setHeaderColor(state.darkMode ? "#232A2E" : "#F1EEE8");
+      htg.setBackgroundColor(state.darkMode ? "#232A2E" : "#F1EEE8");
     } catch (e) {}
   }
 }
@@ -7474,8 +7474,8 @@ if (tg) {
   try {
     var bootLight = false;
     try { bootLight = localStorage.getItem("vocalAppDarkMode") === "0"; } catch (e) {}
-    tg.setHeaderColor(bootLight ? "#F1EEE8" : "#16110E");
-    tg.setBackgroundColor(bootLight ? "#F1EEE8" : "#16110E");
+    tg.setHeaderColor(bootLight ? "#F1EEE8" : "#232A2E");
+    tg.setBackgroundColor(bootLight ? "#F1EEE8" : "#232A2E");
   } catch (e) {}
   tg.BackButton.onClick(handleBack);
 }
