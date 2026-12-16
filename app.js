@@ -2517,7 +2517,7 @@ function renderProfile() {
   wireHwToggles(app);
   wireCabWheelDots(app);
   wireCabHistory(app);
-  if (app.querySelector(".kp-pill")) { karUpdMarkFilled(); karUpdLoad(); }   // 17.12: последнее обновление на кнопке «Караоке»
+  if (app.querySelector(".kp-pill")) { if (window.SEPT_LAVA) SEPT_LAVA.start(app); karUpdMarkFilled(); karUpdLoad(); }   // 17.12: последнее обновление на кнопке «Караоке»
 }
 
 /* ---------- Кабинет: главная, «Мои уроки», «Домашние задания», «Колесо баланса» ----------
@@ -2653,13 +2653,13 @@ function karUpdButton() {
   var st = karUpdState();
   var words = "";
   for (var i = 0; i < 7; i++) words += '<span class="kp-w' + (i === 3 ? " on" : "") + '">КАРАОКЕ</span>';
+  // 17.12: капсула 1:1 со страницы-ссылки (nikolaisept.vercel.app): WebGL-лава под ребристым стеклом (lava-pill.js)
   return '<div class="cab-kar-wrap">' +
     '<button class="kp-pill" data-act="cab-karaoke" aria-label="Караоке — мои треки">' +
-      '<span class="kp-light l1"></span><span class="kp-light l2"></span><span class="kp-light l3"></span><span class="kp-light l4"></span>' +
-      '<span class="kp-ribs"></span><span class="kp-shade"></span>' +
-      '<span class="kp-cov"><span class="kp-cin">' + words + '</span>' + (st && st.fresh ? '<span class="kp-dot" aria-label="Новое"></span>' : "") + '</span>' +
-      '<span class="kp-tx"><b>Караоке</b><span class="kp-sub' + (st && st.fill ? " kp-fill" : "") + '">' + esc(st ? st.u.text : KAR_UPD_DEF) + '</span></span>' +
-      '<span class="kp-go"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+      '<canvas class="kp-lv" data-lava data-pal="duo" aria-hidden="true"></canvas><span class="kp-shade"></span>' +
+      '<span class="kp-ball"><span class="kp-cin">' + words + '</span></span>' + (st && st.fresh ? '<span class="kp-dot" aria-label="Новое"></span>' : "") +
+      '<span class="kp-tx"><span class="kp-ttl">Караоке</span><span class="kp-sub' + (st && st.fill ? " kp-fill" : "") + '">' + esc(st ? st.u.text : KAR_UPD_DEF) + '</span></span>' +
+      '<svg class="kp-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>' +
     '</button></div>';
 }
 // заливка «как строка в караоке» — один раз на каждое новое обновление
@@ -2675,14 +2675,14 @@ function karUpdSeen() {
 function karUpdApply() {
   var st = karUpdState();
   document.querySelectorAll(".kp-pill").forEach(function (b) {
-    var sub = b.querySelector(".kp-sub"), cov = b.querySelector(".kp-cov");
+    var sub = b.querySelector(".kp-sub"), cov = b;
     var txt = st ? st.u.text : KAR_UPD_DEF;
     if (sub && sub.textContent !== txt) {
       sub.textContent = txt;
       sub.classList.toggle("kp-fill", !!(st && st.fill));
     }
-    var dot = cov && cov.querySelector(".kp-dot");
-    if (st && st.fresh && cov && !dot) { var d = document.createElement("span"); d.className = "kp-dot"; d.setAttribute("aria-label", "Новое"); cov.appendChild(d); }
+    var dot = b.querySelector(".kp-dot");
+    if (st && st.fresh && !dot) { var d = document.createElement("span"); d.className = "kp-dot"; d.setAttribute("aria-label", "Новое"); var ball = b.querySelector(".kp-ball"); b.insertBefore(d, ball ? ball.nextSibling : null); }
     if (!(st && st.fresh) && dot) dot.remove();
   });
   if (document.querySelector(".kp-sub.kp-fill")) karUpdMarkFilled();
