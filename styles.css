@@ -64,11 +64,13 @@ html.dark, body.dark {
 }
 /* 16.12 (Николай): тёмная тема «Табак» — тёплый коричнево-чёрный фон,
    терракотовое свечение из левого верхнего угла и пыльно-синее справа. */
-html.dark, body.dark {
+/* 16.12: свечение — отдельный fixed-слой, который заходит под часы iOS
+   (выше safe-area), иначе под статус-баром оставалась сплошная «ступенька». */
+html.dark body::before {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  left: 0; right: 0; bottom: 0; top: calc(-1 * env(safe-area-inset-top, 0px) - 60px);
   background: radial-gradient(85% 40% at 0% 0%, rgb(175 95 61 / .5), rgb(175 95 61 / 0) 72%),
-              radial-gradient(75% 35% at 100% 55%, rgb(108 145 166 / .26), rgb(108 145 166 / 0) 72%),
-              var(--bg);
-  background-attachment: fixed;
+              radial-gradient(75% 35% at 100% 55%, rgb(108 145 166 / .26), rgb(108 145 166 / 0) 72%);
 }
 html.dark body, html.dark #app, body.dark #app { background: transparent; }
 
