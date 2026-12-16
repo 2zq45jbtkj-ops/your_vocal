@@ -511,6 +511,7 @@ function backTarget() {
     case "admin-week": return "admin-hub";
     case "admin-vac": return "admin-week";
     case "admin-groups": return "admin-hub";
+    case "admin-free": return "admin-hub";
     case "admin-ext": return "admin-active";
     case "admin-hw": return "admin-active";
     case "admin-hw-st": return "admin-hw";
@@ -4100,6 +4101,8 @@ function renderAdminHub() {
     { label: "Группы", act: "admin-hub-groups", icon: "<svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\"><circle cx=\"5.5\" cy=\"5.5\" r=\"2.2\" stroke=\"var(--gray)\" stroke-width=\"1.4\"/><circle cx=\"11\" cy=\"6\" r=\"1.8\" stroke=\"var(--gray)\" stroke-width=\"1.3\"/><path d=\"M1.6 13.5c0-2.2 1.7-3.9 3.9-3.9s3.9 1.7 3.9 3.9\" stroke=\"var(--gray)\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M10.2 9.7c.3-.1.5-.1.8-.1 1.9 0 3.4 1.5 3.4 3.4\" stroke=\"var(--terra)\" stroke-width=\"1.3\" stroke-linecap=\"round\"/></svg>", sub: "Заявки в группу и показ групповых новичкам и ученикам" },
     { label: "Наставничество", act: "admin-hub-mentors", icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6l6-3 6 3-6 3z" stroke="var(--gray)" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.5 7.3v3.2c0 1 1.6 1.9 3.5 1.9s3.5-.9 3.5-1.9V7.3" stroke="var(--terra)" stroke-width="1.3" stroke-linecap="round"/></svg>',
       badge: window.mentorPendingCount ? mentorPendingCount() : 0, sub: "Чеки за наставничество и кто сейчас на нём" },
+    { label: "Бесплатный доступ", act: "admin-hub-free", icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5.5" r="2.4" stroke="var(--gray)" stroke-width="1.4"/><path d="M1.8 13.6c0-2.4 1.9-4.2 4.2-4.2 1 0 1.9.3 2.6.9" stroke="var(--gray)" stroke-width="1.4" stroke-linecap="round"/><path d="M12 9.2v5M9.5 11.7h5" stroke="var(--terra)" stroke-width="1.5" stroke-linecap="round"/></svg>',
+      sub: "Вставь никнейм — человек получит приложение бесплатно, как Евгения" },
     { label: "Новые клиенты", act: "admin-hub-guests", icon: ADM_ICONS["Тестовые клиенты"], badge: newc,
       sub: newc ? "Заявок на пробный: " + newc + " · кто открывал тест-драйв и что нажимал" : "Кто открывал тест-драйв и что нажимал — анимацией" }
   ];
@@ -7398,6 +7401,7 @@ function render() {
     case "admin-week": renderAdminWeek(); break;
     case "admin-vac": if (window.renderAdminVac) renderAdminVac(); break;
     case "admin-groups": if (window.renderAdminGroups) renderAdminGroups(); break;
+    case "admin-free": if (window.renderAdminFree) renderAdminFree(); break;
     case "admin-ext": if (window.renderAdminExt) renderAdminExt(); break;
     case "admin-hw": if (window.renderAdminHw) renderAdminHw(); break;
     case "admin-hw-st": if (window.renderAdminHwStudent) renderAdminHwStudent(); break;
