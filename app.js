@@ -2605,7 +2605,7 @@ function renderCabMain(data) {
         ? (sub.unlimited
             ? '<div class="cab-big-row"><span class="cab-big">∞</span></div>'
             : '<div class="cab-big-row"><span class="cab-big">' + sub.lessonsLeft + '</span><span class="cab-big-of">из' + NB + sub.lessonsTotal + "</span></div>") +
-          '<div class="cab-dots">' + slots.map(function (s) { return '<span class="cab-dot ' + s + '"></span>'; }).join("") + "</div>" +
+          '<div class="cab-dots">' + slots.map(function (s) { return '<span class="cab-dot ' + (sub.unlimited ? (s === "used" ? "left" : "used") : s) + '"></span>'; }).join("") + "</div>" +
           cabTermLines(sub)
         : '<div class="cab-big-row"><span class="cab-big">0</span></div><div class="cab-term">Абонемента пока нет</div>') +
     "</div>";
@@ -2621,7 +2621,7 @@ function renderCabMain(data) {
     : "Срез — на последнем уроке месяца";
 
   return '<div class="cab-tiles">' + lessonsTile + hwTile + "</div>" +
-    '<button class="cta terra cab-cta" data-act="cab-renew">Пополнить уроки</button>' +
+    (sub && sub.unlimited ? "" : '<button class="cta terra cab-cta" data-act="cab-renew">Пополнить уроки</button>') +
     // Караоке — яркой кнопкой над «Мой голос» (20.11): раньше пряталось строкой в списке
     // 15.12: «Шёлк» — складки ткани терракота/голубой с бликом на гребне, медленно текут (по мотивам Apple Music «New Music»)
     '<div class="cab-kar-wrap">' +
