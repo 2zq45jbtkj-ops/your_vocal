@@ -19,7 +19,7 @@
   var CIRCLES = 13;               // 0…12 полутонов вверх — октава
   var SPAN = 19;                  // от тоники первого круга до квинты последнего
   var PPS = 70, LANE_H = 150, KPX = 11, HIT_X = 64;
-  var TEMPO = { slow: 1.3, mid: 1, fast: 0.8 };
+  var TEMPO = { slow: 1.3, mid: 1, fast: 0.6 }; // 17.12: «Быстро» — как в «Дыхании» (было 0.8, почти «Средне»)
   var LOG_KEY = "vtLog.v1", SENT_KEY = "vtSent.v1", CAL_KEY = "vtCal.v1", VOICE_KEY = "vtVoice", SOUND_KEY = "vtPiano";
   var VOICES = { high: { base: 57, label: "Высокий голос" }, low: { base: 52, label: "Низкий голос" } };
   var NOTE_RU = ["до", "до-диез", "ре", "ре-диез", "ми", "фа", "фа-диез", "соль", "соль-диез", "ля", "ля-диез", "си"];
@@ -170,8 +170,17 @@
 
   /* События упражнения: ноты правой руки, бас левой, полосы для ленты */
   function build() {
-    var s = section(), ex = exercise(), k = TEMPO[VT.tempo], t = 0, b = base();
-    var ev = [], drawn = [], circ = [];
+    var s = section(), ex = exercise(), k = TEMPO[VT.tempo], b = base();
+    // 17.12: при автосмене упражнения лента не останавливается — новое упражнение
+    // пристраивается после короткого вдоха, время ленты идёт дальше (VT.cont)
+    var cont = VT.cont; VT.cont = null;
+    var ev = [], drawn = cont ? cont.keep.slice() : [], circ = [];
+    var t = cont ? cont.end + 1.5 * k : 0;
+    if (cont) {
+      drawn.push({ type: "gap", start: cont.end, dur: 1.5 * k });
+      ev.push({ at: t - 0.35 * k, m: b, d: 0.3 * k, v: 0.18 }); // подсказка тоники нового упражнения
+    }
+    var start0 = t;
     var nd = 0.42 * k, last = 0.9 * k, gap = 1.5 * k, gl = 3.2 * k;
     for (var r = 0; r < CIRCLES; r++) {
       var ton = b + r, c0 = t, lvl = ex.lvl[r % ex.lvl.length];
@@ -202,9 +211,9 @@
       }
     }
     VT.ev = ev.sort(function (a, b2) { return a.at - b2.at; });
-    VT.drawn = drawn; VT.circ = circ; VT.total = t; VT.t = -1.6; VT.evI = 0; VT.finished = false;
+    VT.drawn = drawn; VT.circ = circ; VT.total = t; VT.evI = 0; VT.finished = false; VT.base = start0;
     VT.stats = { voiced: 0, inZone: 0, over9: 0, max: 0 };
-    VT.lead = true;
+    if (cont) VT.lead = false; else { VT.t = -1.6; VT.lead = true; }
   }
   function circleAt(t) {
     var c = VT.circ; if (!c || !c.length) return null;
@@ -313,13 +322,15 @@
     each("[data-vt-voice]", function (b) { VT.voice = b.getAttribute("data-vt-voice"); ls(VOICE_KEY, VT.voice); restartEx(); });
     each("[data-vt-ex]", function (b) { VT.exIdx = +b.getAttribute("data-vt-ex"); restartEx(); });
     if (window.segEnhance) segEnhance();
-    startAudio(false);
+    if (!VT.flow) startAudio(false); // при бесшовной смене пианино и микрофон уже работают
+    VT.flow = false;
     paint();
     startLoop();
   }
   function on(id, fn) { var el = document.getElementById(id); if (el) el.addEventListener("click", fn); }
   function each(sel, fn) { Array.prototype.forEach.call(app.querySelectorAll(sel), function (b) { b.addEventListener("click", function () { fn(b); }); }); }
-  function restartEx() { clearTimeout(VT.advTimer); stopLoop(); if (VT.piano) { VT.piano.close(); VT.piano = null; } VT.paused = false; render(); }
+  function canFlow() { var s = section(); return state.screen === "vt-ex" && VT.exIdx < s.exercises.length - 1 && !VT.paused; }
+  function restartEx() { VT.cont = null; clearTimeout(VT.advTimer); stopLoop(); if (VT.piano) { VT.piano.close(); VT.piano = null; } VT.paused = false; render(); }
 
   /* ---------- звук и микрофон ---------- */
   function startAudio(withVideo) {
@@ -407,9 +418,9 @@
     if (!hold) {
       VT.t += dt;
       schedule();
-      if (VT.t >= VT.total + 0.6) { finish(); return; }
+      if (VT.t >= VT.total + 0.6 || (VT.t >= VT.total && canFlow())) { finish(); return; }
       var cc = circleAt(VT.t);
-      if (VT.lvl != null && VT.t > 0 && cc) {
+      if (VT.lvl != null && VT.t > Math.max(0, VT.base || 0) && cc) {
         VT.stats.voiced += dt;
         if (Math.abs(VT.lvl - cc.lvl) <= 1) VT.stats.inZone += dt;
         if (VT.lvl >= 8.5) VT.stats.over9 += dt;
@@ -445,14 +456,15 @@
     var cue = document.getElementById(id + "-cue");
     var inGap = cc && VT.t > cc.end && cc.r < CIRCLES - 1;
     if (cue) {
-      var txt = VT.calPh ? "а" : VT.t < 0 ? String(Math.ceil(-VT.t)) : inGap ? "вдох" : ex.syl;
+      var txt = VT.calPh ? "а" : VT.t < 0 ? String(Math.ceil(-VT.t)) : (inGap || VT.t < (VT.base || 0)) ? "вдох" : ex.syl;
       if (cue.textContent !== txt) { cue.textContent = txt; cue.classList.toggle("rest", txt === "вдох"); cue.classList.toggle("small", txt.length > 2 && txt !== "вдох"); }
     }
     var badge = document.getElementById(id + "-badge");
     if (badge && cc) { var nb = String(cc.lvl); if (badge.textContent !== nb) { badge.textContent = nb; badge.style.background = C10[cc.lvl - 1]; } }
     var ring = document.getElementById(id + "-ring");
-    if (ring) { var C = 2 * Math.PI * 54; ring.setAttribute("stroke-dashoffset", String(C * (VT.total ? Math.min(1, Math.max(0, VT.t) / VT.total) : 0))); }
-    var tm = document.getElementById("vt-time"); if (tm) tm.textContent = fmt(VT.total - Math.max(0, VT.t));
+    var b0 = VT.base || 0, len = VT.total - b0;
+    if (ring) { var C = 2 * Math.PI * 54; ring.setAttribute("stroke-dashoffset", String(C * (len > 0 ? Math.min(1, Math.max(0, VT.t - b0) / len) : 0))); }
+    var tm = document.getElementById("vt-time"); if (tm) tm.textContent = fmt(VT.total - Math.max(b0, VT.t));
     var ci = document.getElementById("vt-circ"); if (ci && cc) ci.textContent = "Круг " + (cc.r + 1) + " из " + CIRCLES + " · до октавы";
     // клавиатура: ноты круга и та, что звучит
     var keys = document.getElementById("vt-keys");
@@ -493,6 +505,14 @@
     haptic("success");
     var chip = app.querySelector('[data-vt-ex="' + VT.exIdx + '"]'); if (chip) chip.classList.add("ok");
     var tm = document.getElementById("vt-l"); if (tm) tm.textContent = "Готово";
+    if (VT.exIdx < s.exercises.length - 1 && canFlow()) {
+      // 17.12: следующее упражнение — сразу, лента и пианино не останавливаются
+      var cut = VT.t - 8;
+      VT.cont = { end: VT.total, keep: VT.drawn.filter(function (d) { return d.start + d.dur > cut; }) };
+      VT.exIdx++; VT.flow = true;
+      render();
+      return;
+    }
     if (VT.exIdx < s.exercises.length - 1) VT.advTimer = setTimeout(function () { if (state.screen === "vt-ex") { VT.exIdx++; restartEx(); } }, 1600);
     else VT.advTimer = setTimeout(function () { if (state.screen === "vt-ex") { VT.doneFoil = true; go("vt-done"); } }, 1600);
   }
