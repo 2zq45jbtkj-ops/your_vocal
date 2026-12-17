@@ -521,11 +521,12 @@ html.dark, body.dark {
 .quiz-radio { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--disabled); background: transparent; flex-shrink: 0; }
 .quiz-opt.sel .quiz-radio { border-color: var(--blue); background: var(--blue); }
 .quiz-opt span { font-size: 13px; color: var(--ink); }
-/* 15.12: верно/неверно — фирменные цвета, как в кольце (голубой / терракота) */
-.quiz-opt.right span { color: var(--ink); font-weight: 600; }
-.quiz-opt.right .quiz-radio { border-color: var(--blue); background: var(--blue); }
-.quiz-opt.wrong span { color: var(--terra); text-decoration: line-through; }
-.quiz-opt.wrong .quiz-radio { border-color: var(--terra); background: var(--terra); }
+/* 17.12: ответы снова зелёный / красный (кольцо в шапке остаётся голубым / терракотовым) */
+:root { --ok-txt: oklch(72% 0.14 150); --ok: oklch(65% 0.14 150); --bad-txt: oklch(68% 0.15 28); --bad: oklch(62% 0.16 28); }
+.quiz-opt.right span { color: var(--ok-txt); font-weight: 600; }
+.quiz-opt.right .quiz-radio { border-color: var(--ok); background: var(--ok); }
+.quiz-opt.wrong span { color: var(--bad-txt); text-decoration: line-through; }
+.quiz-opt.wrong .quiz-radio { border-color: var(--bad); background: var(--bad); }
 .quiz-card.locked .quiz-opt.right, .quiz-card.locked .quiz-opt.wrong { opacity: 1; }
 .quiz-explain { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--bg); box-shadow: var(--inset-sm); }
 .qx-title { font: 700 11px 'Manrope', sans-serif; letter-spacing: .6px; text-transform: uppercase; color: var(--terra); margin-bottom: 6px; }
@@ -1736,3 +1737,22 @@ button.ls-tile:active { transform: scale(.97); }
 .more-item .toggle-pill { width: 60px; height: 30px; border-radius: 15px; transition: background .42s ease; }
 .more-item .toggle-dot { width: 24px; height: 24px; top: 3px; left: 3px; transition: left .42s cubic-bezier(.6,.05,.3,1); }
 .more-item .toggle-pill.on .toggle-dot { left: 33px; }
+
+/* 17.12: финал урока — ✓ / ✗ по разделам (зелёный / красный, как в тесте).
+   Галочка и крестик прорисовываются по очереди; экран остаётся неподвижным. */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lm-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 320px; margin-top: 20px; }
+.lm-chk { display: flex; align-items: center; gap: 9px; padding: 8px 12px 8px 8px; border-radius: 14px;
+  background: color-mix(in oklab, var(--ok) 13%, transparent); text-align: left; }
+.lm-chk.bad { background: color-mix(in oklab, var(--bad) 13%, transparent); }
+.lm-dot { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  border: 2px solid var(--ok); box-sizing: border-box; }
+.lm-chk.bad .lm-dot { border-color: var(--bad); }
+.lm-ic { width: 16px; height: 16px; fill: none; stroke: var(--ok); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 24; stroke-dashoffset: 0; animation: lmDraw .45s ease-out var(--d, .3s) both; }
+.lm-chk.bad .lm-ic { stroke: var(--bad); }
+.lm-lbl { font: 700 14px 'Manrope', sans-serif; color: var(--ink); }
+@keyframes lmDraw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .lm-ic { animation: none; } }
+.lm-plain .lm-ring { margin-bottom: 22px; }
+.lm-card .lm-checks + * { margin-top: 0; }

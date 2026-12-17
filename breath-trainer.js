@@ -10,10 +10,13 @@
 
 (function () {
   var EX_SECONDS = 60;   // длительность одного упражнения (буквы)
-  var PPS = 80;          // скорость ленты, px/с
+  var PPS = 80;          // скорость ленты, px/с при темпе «Средне»
+  // 17.12: лента едет быстрее/медленнее вместе с темпом — расстояние между
+  // толчками на ленте одинаковое, кружки на «Быстро» не слипаются
+  function lanePPS() { return PPS / (TEMPO[TR.tempo] || 1); }
   var HIT_X = 64;        // линия выполнения
   var LANE_H = 150;
-  var TEMPO = { slow: 1.25, mid: 1, fast: 0.8 };
+  var TEMPO = { slow: 1.25, mid: 1, fast: 0.6 }; // 17.12: «Быстро» было почти как «Средне» (0.8)
   var LOG_KEY = "trainerLog.v1";
 
   function inh(d) { return { type: "inhale", dur: d, label: "вдох" }; }
@@ -141,14 +144,18 @@
 
   function section() { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].id === TR.sid) return SECTIONS[i]; return SECTIONS[0]; }
 
-  function buildEvents() {
+  // base — с какой секунды ленты начинается упражнение (17.12: при автосмене буквы
+  // лента не останавливается — новое упражнение пристраивается в хвост текущему)
+  function buildEvents(base) {
+    base = base || 0;
     var ex = section().exercises[TR.exIdx], k = TEMPO[TR.tempo];
     var cycle = 0; ex.seq.forEach(function (e) { cycle += e.dur * k; });
     var reps = Math.max(1, Math.round(EX_SECONDS / cycle));
-    var out = [], t = 0;
+    var out = [], t = base;
     for (var r = 0; r < reps; r++) ex.seq.forEach(function (e) { var d = e.dur * k; out.push({ type: e.type, label: e.label, peak: e.peak, dur: d, start: t, rep: r }); t += d; });
     TR.reps = reps;
-    TR.events = out; TR.total = t; TR.t = -1.5; TR.cur = -1; TR.finished = false; TR.left = Math.ceil(t);
+    TR.events = out; TR.base = base; TR.total = t; TR.cur = -1; TR.finished = false; TR.left = Math.ceil(t - base);
+    if (!base) TR.t = -1.5;
   }
 
   /* ---------- экран разделов ---------- */
@@ -189,7 +196,7 @@
   function laneItemsHtml() {
     var s = "";
     TR.events.forEach(function (e, i) {
-      var x = e.start * PPS, w = e.dur * PPS;
+      var P = lanePPS(), x = e.start * P, w = e.dur * P;
       if (e.type === "inhale" || e.type === "hold") {
         s += '<div class="tr-li tr-li-inh" data-i="' + i + '" style="left:' + x + "px;width:" + Math.max(56, w) + 'px">' +
           (e.type === "inhale" ? ico("up", 24) : '<span class="tr-li-hold"></span>') + "<span>" + e.label + "</span></div>";
@@ -296,7 +303,7 @@
   var RING_C = 339.3; // 2π·54
   function paintRing() {
     var r = document.getElementById("tr-ring"); if (!r || !TR.total) return;
-    var frac = TR.finished ? 1 : Math.max(0, Math.min(1, TR.t / TR.total));
+    var b = TR.base || 0, frac = TR.finished ? 1 : Math.max(0, Math.min(1, (TR.t - b) / (TR.total - b)));
     r.setAttribute("stroke-dashoffset", (RING_C * frac).toFixed(1));
   }
   function paintReps() {
@@ -344,9 +351,9 @@
       if (!TR.paused && !TR.finished && !document.hidden) TR.t += dt;
       var strip = document.getElementById("tr-strip");
       if (!strip) { TR.raf = 0; return; }
-      strip.style.transform = "translate3d(" + (HIT_X - TR.t * PPS) + "px,0,0)";
+      strip.style.transform = "translate3d(" + (HIT_X - TR.t * lanePPS()) + "px,0,0)";
       paintRing();
-      var left = Math.max(0, Math.ceil(TR.total - Math.max(0, TR.t)));
+      var left = Math.max(0, Math.ceil(TR.total - Math.max(TR.base || 0, TR.t)));
       if (left !== TR.left) { TR.left = left; paintNext(); }
       var i = -1;
       if (TR.t >= TR.total) i = TR.events.length;
@@ -363,8 +370,42 @@
   }
   function stopLoop() { if (TR.raf) cancelAnimationFrame(TR.raf); TR.raf = 0; }
 
+  /* 17.12: автосмена буквы без паузы — лента едет дальше, следующая буква
+     уже на ней; меняются только заголовок, подсказка и чипы. */
+  function seamlessNext() {
+    var s = section(), strip = document.getElementById("tr-strip");
+    TR.exIdx++;
+    buildEvents(TR.total);
+    if (strip) {
+      var cut = (TR.t - 30) * lanePPS(); // уехавшее далеко влево убираем, чтобы лента не копилась
+      Array.prototype.forEach.call(strip.querySelectorAll(".tr-li"), function (el) {
+        el.removeAttribute("data-i"); el.classList.add("past");
+        if (parseFloat(el.style.left) < cut) el.remove();
+      });
+      strip.insertAdjacentHTML("beforeend", laneItemsHtml());
+    }
+    var ex = s.exercises[TR.exIdx], done = todayList();
+    var kick = app.querySelector(".tr-top-l .tr-kicker"); if (kick) kick.textContent = s.short + " · " + (TR.exIdx + 1) + " из " + s.exercises.length;
+    var h1 = app.querySelector(".tr-head .tr-h1"); if (h1) h1.textContent = ex.title;
+    var sub = app.querySelector(".tr-head .tr-sub"); if (sub) sub.textContent = ex.hint;
+    Array.prototype.forEach.call(app.querySelectorAll("[data-tr-ex]"), function (b) {
+      var i = parseInt(b.getAttribute("data-tr-ex"), 10), x = s.exercises[i], on = i === TR.exIdx, ok = done.indexOf(s.id + ":" + x.id) !== -1;
+      b.className = "tr-chipx" + (on ? " on" : ok ? " ok" : "");
+      if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      b.innerHTML = ok && !on ? ico("check", 16) + "<small>" + h(x.chip) + "</small>" : h(x.chip);
+    });
+    paintNext(); paintRing();
+  }
+
   function onFinish() {
     var s = section();
+    // 17.12: следующая буква — сразу, без остановки ленты (кроме записи и последней буквы)
+    if (REC.phase !== "rec" && TR.exIdx < s.exercises.length - 1 && state.screen === "trainer-ex") {
+      markDone(s.id, s.exercises[TR.exIdx].id);
+      try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred("success"); } catch (e) {}
+      seamlessNext();
+      return;
+    }
     TR.finished = true;
     if (REC.phase === "rec") { markDone(s.id, s.exercises[TR.exIdx].id); recStop(); return; }
     markDone(s.id, s.exercises[TR.exIdx].id);

@@ -5667,7 +5667,8 @@ function renderAdminScreens() {
     ["warmups", "Распевки выполнены", "Обычная заставка, конфетти если всё сделано и видео отправлено"],
     ["song", "Упражнение выполнено", "Обычная заставка шага «Песня»"],
     ["trainer", "Раздел тренажёра", "Например, «Спокойствие: готово»"],
-    ["master", "Урок пройден с первого раза", "Бесконечное конфетти и светящееся кольцо"]
+    ["master", "Урок пройден с первого раза", "Бесконечное конфетти, светящееся кольцо, ✓ по всем разделам"],
+    ["final", "Урок завершён, что-то пропущено", "✓ — сделано, ✗ — пропущено (пример: распевки)"]
   ];
   app.innerHTML =
     '<div class="top pb8">' + backBtn("back") +
@@ -5682,25 +5683,52 @@ function renderAdminScreens() {
   wireActs();
 }
 
+/* 17.12: в финале урока — ✓ / ✗ по каждому разделу (зелёный / красный, как в тесте).
+   Экран теперь видит каждый ученик в конце урока: всё с первого раза — кольцо
+   и бесконечное конфетти; иначе — спокойный экран, пропущенное отмечено ✗. */
+function lessonChecks() {
+  if (state._preview) return [["Лекция", true], ["Тест", true], ["Распевки", !!state._lmMastered], ["Песня", true]];
+  var st = masterStats();
+  return [
+    ["Лекция", stepFullyDone("lecture")],
+    ["Тест", !!state.quizDone && st.quiz !== null && st.quiz >= MASTER_MIN],
+    ["Распевки", stepFullyDone("warmups")],
+    ["Песня", stepFullyDone("song") && !(st.songErr && st.songErr.some(function (e) { return e > SONG_MAX_ERR; }))]
+  ];
+}
+var LM_OK = '<svg class="lm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg>';
+var LM_BAD = '<svg class="lm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l8 8M16 8l-8 8"/></svg>';
+function lessonChecksHtml() {
+  return '<div class="lm-checks">' + lessonChecks().map(function (c, i) {
+    return '<div class="lm-chk ' + (c[1] ? "ok" : "bad") + '" style="--d:' + (0.25 + i * 0.18).toFixed(2) + 's">' +
+      '<span class="lm-dot">' + (c[1] ? LM_OK : LM_BAD) + "</span>" +
+      '<span class="lm-lbl">' + esc(c[0]) + '</span><span class="sr-only">' + (c[1] ? "сделано" : "пропущено") + "</span></div>";
+  }).join("") + "</div>";
+}
+
 function renderLessonMaster() {
+  var mastered = !!state._lmMastered;
   var st = state._preview ? { quiz: 0.9, songErr: [0, 0, 0] } : masterStats(), n = LESSON ? quizQuestions().length : 10;
   var parts = [];
   if (st.quiz !== null) parts.push("тест " + Math.round(st.quiz * n) + " из " + n);
   if (st.songErr) parts.push(st.songErr.every(function (e) { return e === 0; }) ? "разметка без ошибок" : "разметка почти без ошибок");
+  var title = esc((LESSON && LESSON.title) || "Дыхание");
   app.innerHTML =
-    '<div class="quiz-result-screen lm-screen">' +
+    '<div class="quiz-result-screen lm-screen' + (mastered ? "" : " lm-plain") + '">' +
       '<div class="qr-center lm-center lm-card">' +
-        '<div class="lm-ring"><div class="lm-glow"></div><div class="lm-glow b"></div>' +
+        '<div class="lm-ring">' + (mastered ? '<div class="lm-glow"></div><div class="lm-glow b"></div>' : "") +
           '<div class="result-badge">' + SVG.resultCheck + "</div></div>" +
-        '<div class="result-title">Урок «' + esc((LESSON && LESSON.title) || "Дыхание") + '» пройден</div>' +
-        '<div class="result-sub">Всё с первого раза' + (parts.length ? ": " + parts.join(" · ") : "") + "</div>" +
+        '<div class="result-title">Урок «' + title + '» ' + (mastered ? "пройден" : "завершён") + "</div>" +
+        '<div class="result-sub">' + (mastered ? "Всё с первого раза" + (parts.length ? ": " + parts.join(" · ") : "") : '<span style="color:var(--bad-txt);font-weight:800">✗</span> — пропущено, можно вернуться и доделать') + "</div>" +
+        lessonChecksHtml() +
       "</div>" +
       '<button class="cta terra qr-cta" data-act="step-done-next">Продолжить: оценить урок</button>' +
     "</div>";
   wireActs();
   var scr = app.querySelector(".lm-screen");
   // конфетти летит за карточкой и кнопкой (behind), текст не перекрывает
-  if (window.playFoilConfetti) window.playFoilConfetti(scr, { loop: true, behind: true, frost: scr.querySelector(".lm-card"), avoid: [scr.querySelector(".lm-center"), scr.querySelector(".qr-cta")] });
+  if (window.playFoilConfetti && (mastered || (!state._preview && stepFullyDone("song"))))
+    window.playFoilConfetti(scr, { loop: mastered, behind: true, frost: scr.querySelector(".lm-card"), avoid: [scr.querySelector(".lm-center"), scr.querySelector(".qr-cta")] });
 }
 
 function showStepDone(kind) {
@@ -5708,8 +5736,15 @@ function showStepDone(kind) {
   var adminShow = kind === "song" && state.isAdmin && LESSON && LESSON.id === 1;
   if (adminShow || (kind === "song" && !masterShown() && lessonMastered())) {
     try { localStorage.setItem(ftKey("masterShown"), "1"); } catch (e) {}
-    state._stepKind = "song";
+    state._stepKind = "song"; state._lmMastered = true;
     trackEv("lesson_master", { lesson: (LESSON && LESSON.id) || 1, quiz: masterStats().quiz, songErr: masterStats().songErr });
+    go("lesson-master");
+    return;
+  }
+  // 17.12: конец урока без «с первого раза» — тот же финал, но со ✓ / ✗ по разделам
+  if (kind === "song") {
+    state._stepKind = "song"; state._lmMastered = false;
+    trackEv("lesson_final", { lesson: (LESSON && LESSON.id) || 1, checks: lessonChecks().map(function (c) { return c[1] ? 1 : 0; }) });
     go("lesson-master");
     return;
   }
@@ -7344,7 +7379,7 @@ var ACTS = {
     var k = el.getAttribute("data-k");
     if (LESSON_ONE) LESSON = LESSON_ONE;
     state._preview = true;
-    if (k === "master") { go("lesson-master"); return; }
+    if (k === "master" || k === "final") { state._lmMastered = k === "master"; go("lesson-master"); return; }
     if (k === "trainer") { if (window.trainerPreviewDone) trainerPreviewDone(); return; }
     state._stepKind = k; state._stepFoil = true; go("step-done");
   },
