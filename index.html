@@ -102,8 +102,30 @@
     /* Личная ссылка ?k=… — значок «ДЗ» на экране телефона открывает её же,
        чтобы приложение сразу знало, чьё это ДЗ. */
     (function () {
-      var m = /[?&]k=([0-9a-fA-F-]{36})(?:&|$)/.exec(location.search);
-      if (m) document.getElementById("app-manifest").href = "/api/manifest?k=" + m[1].toLowerCase();
+      /* 17.12: код берём не только из ?k=, но и из ссылки бота startapp=k_…
+         (бесплатный доступ) и из уже сохранённого входа ученика. Иначе в Safari
+         ученика узнавали, а значок «На экран Домой» открывал гостевой режим. */
+      var UU = "([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})";
+      var k = null, m = new RegExp("[?&]k=" + UU + "(?:&|$)").exec(location.search);
+      if (m) k = m[1];
+      if (!k) {
+        m = new RegExp("[?&#](?:tgWebAppStartParam|startapp)=k_" + UU + "(?:[&#]|$)").exec(location.search + location.hash);
+        if (m) k = m[1];
+      }
+      if (!k) {
+        try {
+          var s = JSON.parse(localStorage.getItem("vocal-app") || "null");
+          if (s && !s.isAdmin && !localStorage.getItem("vocal-admin") && new RegExp("^" + UU + "$").test(s.accessToken || "")) k = s.accessToken;
+        } catch (e) {}
+      }
+      if (!k) return;
+      k = k.toLowerCase();
+      document.getElementById("app-manifest").href = "/api/manifest?k=" + k;
+      // в Safari кладём личный код в адрес — «На экран Домой» сохранит именно его
+      var inTg = /tgWebAppData=/.test(location.hash);
+      if (!inTg && !/[?&]k=/.test(location.search)) {
+        try { history.replaceState(history.state, "", location.pathname + (location.search ? location.search + "&" : "?") + "k=" + k + location.hash); } catch (e) {}
+      }
     })();
   </script>
 </head>
