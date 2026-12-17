@@ -525,3 +525,40 @@ html .kp.fx-ivory .kr-fab { border-color: #2b2622; }
 .kp .kfx-read input { flex: 1; accent-color: var(--hi); }
 .kp .kfx-read span { white-space: nowrap; }
 .kp .kfx-read span:first-child { width: 68px; } .kp .kfx-read span:last-child { width: 86px; text-align: right; }
+
+/* ===== 17.12 (Николай, вариант К1): пометки — цветные капсулы =====
+   V — терракота, v — синяя, W — терракота с двойным кольцом. На размытых
+   строках капсулы остаются чёткими (видно вдох заранее). soon — светится
+   перед вдохом, hit — вспыхивает в момент вдоха.
+   :is(html.dark, html) — чтобы перебить прежние правила html.dark … .mk */
+:is(html.dark, html) .kp .mk, :is(html.dark, html) .kp .lyr p .mk, :is(html.dark, html) .kp .lyr.free p .mk,
+:is(html.dark, html) .kp .lyr p:is(.f1, .f2, .f3) .mk, :is(html.dark, html) .kp .lyr.free p:is(.f1, .f2, .f3) .mk {
+  display: inline-block; min-width: 26px; height: 24px; padding: 0 7px; box-sizing: border-box; border-radius: 999px;
+  font: 800 14px/24px Manrope, sans-serif; text-align: center; letter-spacing: 0; vertical-align: 3px; margin: 0 6px 0 2px;
+  background: #a8452c; color: #f4efe8; text-shadow: none; filter: none;
+  transition: transform .3s cubic-bezier(.2,.85,.25,1), box-shadow .3s, opacity .35s;
+}
+:is(html.dark, html) .kp .lyr p:is(.f1, .f2, .f3) .mk { opacity: .6; }
+:is(html.dark, html) .kp :is(.lyr p, .kleg, *) .mk.mk-s { background: #6c91a6; color: #181614; }
+:is(html.dark, html) .kp :is(.lyr p, .kleg, *) .mk.mk-W { box-shadow: 0 0 0 2px var(--kmk-gap, #181614), 0 0 0 3.5px #d08a5c; }
+:is(html.dark, html) .kp .lyr p .mk.soon { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(168,69,44,.28); }
+:is(html.dark, html) .kp .lyr p .mk.mk-s.soon { box-shadow: 0 0 0 6px rgba(108,145,166,.3); }
+:is(html.dark, html) .kp .lyr p .mk.mk-W.soon { box-shadow: 0 0 0 2px var(--kmk-gap, #181614), 0 0 0 3.5px #d08a5c, 0 0 0 8px rgba(208,138,92,.26); }
+:is(html.dark, html) .kp .lyr p .mk.hit { transform: scale(1.28); box-shadow: 0 0 22px 4px rgba(168,69,44,.75); }
+:is(html.dark, html) .kp .lyr p .mk.mk-s.hit { box-shadow: 0 0 22px 4px rgba(108,145,166,.75); }
+:is(html.dark, html) .kp .lyr p .mk.mk-W.hit { box-shadow: 0 0 0 2px var(--kmk-gap, #181614), 0 0 0 3.5px #d08a5c, 0 0 22px 4px rgba(208,138,92,.75); }
+@media (prefers-reduced-motion: reduce) { :is(html.dark, html) .kp .lyr p .mk:is(.soon, .hit) { transform: none; } }
+/* проверка Николая: верно — зелёная капсула, неверно — красная, пропущенный — пунктир */
+:is(html.dark, html) .kp :is(.lyr p, *) .mk.mok { background: oklch(65% 0.14 150); color: #fff; }
+:is(html.dark, html) .kp :is(.lyr p, *) .mk.mbad { background: oklch(62% 0.16 28); color: #fff; }
+:is(html.dark, html) .kp :is(.lyr p, *) .mk.mmiss { background: transparent; color: var(--hi); border: 1.5px dashed currentColor; }
+html .kp.fx-ivory { --kmk-gap: #f3ede4; }
+/* легенда под названием и подсказка под звучащей строкой */
+.kp .kleg { display: flex; gap: 14px; flex-shrink: 0; padding: 6px 26px 4px; font: 700 13px Manrope, sans-serif; color: var(--dim); position: relative; z-index: 2; }
+.kp .kleg > span { display: inline-flex; align-items: center; gap: 6px; }
+:is(html.dark, html) .kp .kleg .mk { min-width: 24px; height: 22px; font-size: 13px; line-height: 22px; margin: 0; vertical-align: 0; opacity: 1; }
+.kp .kmknote { position: absolute; left: 0; top: 100%; margin-top: 1px; white-space: nowrap; pointer-events: none;
+  font: 700 13px/17px Manrope, sans-serif; letter-spacing: 0; color: #d08a5c; text-shadow: none; opacity: 0; transition: opacity .35s; }
+.kp .kmknote.mkn-s { color: #8fb1c4; }
+html .kp.fx-ivory .kmknote { color: #9a4a2c; } html .kp.fx-ivory .kmknote.mkn-s { color: #3f6f87; }
+.kp .lyr p.cur .kmknote { opacity: 1; } /* в отступе под строкой — текст не сдвигается */

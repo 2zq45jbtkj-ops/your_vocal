@@ -227,20 +227,30 @@ function karBuildLines(song, marks) {
 /* view (25.11): "key" — эталон Николая; "stu" — пометки ученика без оценки
    (ученик размечает или ждёт проверки); "rev" — пометки ученика с ✓ / ✗,
    пропущенные вдохи пунктиром и комментарии Николая. */
+/* 17.12 (вариант К1): пометки — цветные капсулы. V — терракота, v — синяя,
+   W — терракота с двойным кольцом. На соседних строках не размываются, перед
+   вдохом капсула светится (soon), в момент вдоха вспыхивает (hit) — см. karMkPulse. */
+var KAR_MK_NOTE = { V: "V — вдох: спокойно набираем воздух", v: "v — добор: короткий, только чуть-чуть", W: "W — двойной вдох: набираем в два приёма" };
+function karMkSpan(sym, k, n, extra) {
+  var c = sym === "V" || sym === "v" || sym === "W" ? " mk-" + (sym === "v" ? "s" : sym) : "";
+  return '<span class="mk' + c + (extra || "") + '" data-a="' + (n ? Math.min(k / n, 0.94).toFixed(3) : 0) + '">' + sym + "</span>";
+}
 function karLineHtml(l, withMarks, view) {
   var words = l.text.split(/\s+/);
-  var h = "", rv = l.rv || {}, sm = l.smk || {};
+  var h = "", rv = l.rv || {}, sm = l.smk || {}, n = words.length, first = "";
   view = view || "key";
   for (var k = 0; k <= words.length; k++) {
     if (withMarks) {
-      if (view === "key") { if (l.mk[k]) h += '<span class="mk">' + l.mk[k] + "</span>"; }
+      if (view === "key") { if (l.mk[k]) { h += karMkSpan(l.mk[k], k, n); first = first || l.mk[k]; } }
       else if (sm[k]) {
         var o = view === "rev" && rv.ok ? rv.ok[k] : null;
-        h += '<span class="mk' + (o === 1 ? " mok" : o === 0 ? " mbad" : "") + '">' + sm[k] + "</span>";
-      } else if (view === "rev" && rv.miss && rv.miss[k]) h += '<span class="mk mmiss">' + rv.miss[k] + "</span>";
+        h += karMkSpan(sm[k], k, n, o === 1 ? " mok" : o === 0 ? " mbad" : "");
+      } else if (view === "rev" && rv.miss && rv.miss[k]) h += karMkSpan(rv.miss[k], k, n, " mmiss");
     }
     if (k < words.length) h += esc(words[k]) + (k < words.length - 1 ? " " : "");
   }
+  // подсказка о вдохе под звучащей строкой (если у строки нет своей подсказки Николая)
+  if (withMarks && view === "key" && first && KAR_MK_NOTE[first] && !l.hint) h += '<span class="kmknote mkn-' + (first === "v" ? "s" : first) + '">' + KAR_MK_NOTE[first] + "</span>";
   if (withMarks && l.hint && view !== "stu") h += '<br><span class="ktag">' + esc(l.hint) + "</span>";
   if (withMarks && view === "rev" && rv.c) h += '<br><span class="ktag kcom">' + esc(rv.c) + "</span>";
   return h;
@@ -564,6 +574,7 @@ function renderKaraokePlay() {
         (BROWSER_MODE ? '<div class="kback" data-kp="back">' + KAR_ICO.back + "</div>" : "") +
         '<div style="min-width:0"><div class="tt">' + esc(s.title || "Песня") + '</div><div class="ts">' + esc((s.artist ? s.artist + " · " : "") + "караоке") + "</div></div>" +
       "</div>" +
+      '<div class="kleg" style="display:none"></div>' +
       '<div class="khint" style="display:none">Отметь строки, которые хочешь повторять</div>' +
       '<div class="lyr"><div class="lyr-in"></div></div>' +
       '<div class="kbottom"></div>' +
@@ -610,6 +621,14 @@ function karPaintLyrics() {
   }
   if (KP.loop) h += '<div class="bracket"></div>';
   inner.innerHTML = h;
+  // 17.12: легенда пометок под названием — только те значки, что есть в песне
+  var leg = KP.root.querySelector(".kleg");
+  if (leg) {
+    var has = {}; Array.prototype.forEach.call(inner.querySelectorAll(".mk"), function (m) { has[m.textContent] = 1; });
+    var items = [["V", "V", "вдох"], ["s", "v", "добор"], ["W", "W", "двойной"]].filter(function (x) { return has[x[1]]; });
+    leg.innerHTML = items.map(function (x) { return '<span><span class="mk mk-' + x[0] + '">' + x[1] + "</span>" + x[2] + "</span>"; }).join("");
+    leg.style.display = items.length && !selMode ? "" : "none";
+  }
   var lyr = KP.root.querySelector(".lyr");
   lyr.classList.toggle("selm", selMode);
   var hint = KP.root.querySelector(".khint");
@@ -1377,6 +1396,7 @@ function karTick(force, ts) {
   var cur = -1;
   if (KP.timed) for (var k = 0; k < KP.lines.length; k++) if (KP.lines[k].t != null && KP.lines[k].t <= t + 0.02) cur = k;
   if (cur !== KP.cur || force) karSetCur(cur);
+  karMkPulse(cur, t);
   // волна и время
   var tr = KP.root.querySelector(".tr");
   if (tr && KE.dur) {
@@ -1389,6 +1409,27 @@ function karTick(force, ts) {
   // фон рисует KarFx; прежние CSS-огоньки — только если WebGL недоступен
   if (!(window.KarFx && KarFx.tick(t, now, KE))) karGlow(t, now);
   if (KP.recOn && window.krTickBar) krTickBar();
+}
+
+/* 17.12: свечение капсулы перед вдохом и вспышка в момент вдоха. Тайминг по
+   словам не размечен, поэтому место вдоха в строке считаем по доле слов
+   (data-a) от начала строки до начала следующей. */
+function karMkPulse(cur, t) {
+  var inner = KP.root && KP.root.querySelector(".lyr-in"); if (!inner) return;
+  var p = cur >= 0 && !KP.sel ? inner.querySelector('p[data-k="' + cur + '"]') : null;
+  if (KP.mkP && KP.mkP !== p) Array.prototype.forEach.call(KP.mkP.querySelectorAll(".mk.soon,.mk.hit"), function (m) { m.classList.remove("soon", "hit"); });
+  KP.mkP = p;
+  if (!p) return;
+  var l = KP.lines[cur], t0 = l.t, t1 = null;
+  for (var k = cur + 1; k < KP.lines.length; k++) if (KP.lines[k].t != null) { t1 = KP.lines[k].t; break; }
+  if (t1 == null || t1 - t0 > 12) t1 = t0 + 4;
+  var f = (t - t0) / Math.max(0.5, t1 - t0);
+  Array.prototype.forEach.call(p.querySelectorAll(".mk"), function (m) {
+    var a = parseFloat(m.getAttribute("data-a")) || 0;
+    var hit = f >= a && f < a + 0.08, soon = !hit && f >= a - 0.14 && f < a;
+    if (hit && !m.classList.contains("hit")) { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("light"); } catch (e) {} }
+    m.classList.toggle("hit", hit); m.classList.toggle("soon", soon);
+  });
 }
 
 function karSetCur(cur) {
