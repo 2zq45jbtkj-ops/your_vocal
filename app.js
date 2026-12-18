@@ -3072,6 +3072,20 @@ var BK_WDF = ["воскресенье", "понедельник", "вторни�
 var BK_MON = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 function bkOffsetH() { return -new Date().getTimezoneOffset() / 60; }
 function bkLocal(m, teacherOff) { return m + Math.round((bkOffsetH() - (teacherOff || 5)) * 60); }
+/* 17.12 (Николай): солнце и луна — как на его образце (контур солнца с треугольными лучами,
+   полумесяц со звёздочками), цвета прежние: солнце жёлтое, луна голубая;
+   середина солнца светло-жёлтая, звёзды холодно-белые. Те же значки —
+   на странице-ссылке и в Базе учеников. Утро — до 12:00, вечер — с 18:00 по часам телефона. */
+var DN_SUN = "M12.00 0.40 L13.98 3.32 L17.03 1.55 L17.55 5.04 L21.07 4.77 L20.02 8.14 L23.31 9.42 L20.90 12.00 L23.31 14.58 L20.02 15.86 L21.07 19.23 L17.55 18.96 L17.03 22.45 L13.98 20.68 L12.00 23.60 L10.02 20.68 L6.97 22.45 L6.45 18.96 L2.93 19.23 L3.98 15.86 L0.69 14.58 L3.10 12.00 L0.69 9.42 L3.98 8.14 L2.93 4.77 L6.45 5.04 L6.97 1.55 L10.02 3.32ZM19.2 12A7.2 7.2 0 1 0 4.8 12A7.2 7.2 0 1 0 19.2 12Z", DN_SUN_CORE = "M19.2 12A7.2 7.2 0 1 0 4.8 12A7.2 7.2 0 1 0 19.2 12Z", DN_MOON = "M15.2 5.0A7.5 7.5 0 1 0 17.6 15.6A6.2 6.2 0 1 1 15.2 5.0Z", DN_STARS = "M18.6 9.5Q19.18 11.82 21.5 12.4Q19.18 12.98 18.6 15.3Q18.020000000000003 12.98 15.700000000000001 12.4Q18.020000000000003 11.82 18.6 9.5ZM6.0 1.8Q6.36 3.24 7.8 3.6Q6.36 3.96 6.0 5.4Q5.64 3.96 4.2 3.6Q5.64 3.24 6.0 1.8ZM13.0 20.5Q13.3 21.7 14.5 22.0Q13.3 22.3 13.0 23.5Q12.7 22.3 11.5 22.0Q12.7 21.7 13.0 20.5Z";
+function dnIcon(kind, px, extra) {
+  return '<svg viewBox="0 0 24 24" width="' + px + '" height="' + px + '" aria-hidden="true" style="display:inline-block;flex:none;vertical-align:-' + Math.round(px * 0.14) + 'px;' + (extra || "") + '">' + (kind === "sun"
+    ? '<path fill="#FBE29A" d="' + DN_SUN_CORE + '"/><path fill="#F4C55B" fill-rule="evenodd" d="' + DN_SUN + '"/>'
+    : '<path fill="#AFC3E6" d="' + DN_MOON + '"/><path fill="#EEF4FF" d="' + DN_STARS + '"/>') + '</svg>';
+}
+function dnKind(localMin, best) {
+  var h = Math.floor((((localMin % 1440) + 1440) % 1440) / 60);
+  return (best || h < 12) ? "sun" : h >= 18 ? "moon" : "";
+}
 function bkHM(m) { m = ((m % 1440) + 1440) % 1440; return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2); }
 function bkDate(iso) { var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
 /* 14.12 (Коля): «Свободные окна» на nikolaisept.vercel.app. Ученик выбирает время на сайте,
@@ -3292,12 +3306,13 @@ function renderBook() {
     }
     if (!state.bookDay || !days.some(function (d) { return d.day === state.bookDay; })) state.bookDay = days[0].day;
     var isOn = function (q) { return state.bookDay === q.day && state.bookStart === q.start; };
+    var qk = function (q) { var dd0 = days.filter(function (d) { return d.day === q.day; })[0]; return dnKind(bkLocal(q.start, b.teacherOffset), dd0 && (dd0.best || []).indexOf(q.start) !== -1); };
     var q0 = quick[0], on0 = isOn(q0);
     html += '<div data-act="book-quick" data-day="' + q0.day + '" data-start="' + q0.start + '" style="cursor:pointer;background:var(--bg);border-radius:24px;padding:18px 18px 16px;box-shadow:var(--raised);">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;"><div class="lesson-sub" style="font-size:13px;">Ближайшее свободное время</div>' +
         '<div style="font-size:12px;font-weight:600;color:var(--blue);background:color-mix(in oklch, var(--blue) 14%, transparent);border-radius:999px;padding:3px 10px;">' + rel(q0.day) + '</div></div>' +
       '<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:6px;">' +
-        '<div><div style="font:800 36px Manrope,Inter,sans-serif;line-height:1;letter-spacing:-.01em;">' + bkHM(bkLocal(q0.start, b.teacherOffset)) + '</div>' +
+        '<div><div style="font:800 36px Manrope,Inter,sans-serif;line-height:1;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;">' + bkHM(bkLocal(q0.start, b.teacherOffset)) + (qk(q0) ? dnIcon(qk(q0), 22, "vertical-align:0;") : "") + '</div>' +
         '<div style="margin-top:7px;font-size:15px;font-weight:600;">' + dayFull(q0.day) + '</div></div>' +
         '<div style="width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;' + (on0 ? 'background:var(--blue);color:#fff;' : 'box-shadow:var(--inset-sm);color:transparent;') + 'font-size:15px;font-weight:800;">✓</div></div>';
     if (quick.length > 1) {
@@ -3305,27 +3320,33 @@ function renderBook() {
         var qd = bkDate(q.day), on = isOn(q);
         return '<button data-act="book-quick" data-day="' + q.day + '" data-start="' + q.start + '" style="border:none;border-radius:16px;padding:9px 4px;font:inherit;cursor:pointer;background:var(--bg);color:var(--ink);' + (on ? ring : 'box-shadow:var(--raised-sm);') + '">' +
           '<div style="font-size:12px;color:' + (on ? 'var(--blue)' : 'var(--gray)') + ';">' + BK_WD[qd.getDay()] + ", " + qd.getDate() + " " + BK_MON[qd.getMonth()].slice(0, 3) + '</div>' +
-          '<div style="font:700 18px Manrope,Inter,sans-serif;margin-top:2px;' + (on ? 'color:var(--blue);' : '') + '">' + bkHM(bkLocal(q.start, b.teacherOffset)) + '</div></button>';
+          '<div style="font:700 18px Manrope,Inter,sans-serif;margin-top:2px;' + (on ? 'color:var(--blue);' : '') + '">' + (qk(q) ? dnIcon(qk(q), 14, "margin-right:5px;vertical-align:-1px;") : "") + bkHM(bkLocal(q.start, b.teacherOffset)) + '</div></button>';
       }).join("") + '</div>';
     }
     html += '</div>';
     // «Другой день»
-    var anyBest = days.some(function (d) { return (d.best || []).length; });
+    var dayDn = function (d) {
+      var r = {};
+      d.starts.forEach(function (m) { var k = dnKind(bkLocal(m, b.teacherOffset), (d.best || []).indexOf(m) !== -1); if (k) r[k] = 1; });
+      return r;
+    };
+    var anyDn = null;
+    days.forEach(function (d) { var r = dayDn(d); if (r.sun || r.moon) { anyDn = anyDn || {}; if (r.sun) anyDn.sun = 1; if (r.moon) anyDn.moon = 1; } });
     html += '<div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 0;"><div class="lesson-sub" style="text-transform:uppercase;letter-spacing:.06em;font-size:12px;font-weight:600;">Другой день</div>' +
-      (anyBest ? '<div class="lesson-sub" style="font-size:11.5px;"><span style="color:oklch(78% 0.12 80);">★</span> свободное утро</div>' : '') + '</div>';
+      (anyDn ? '<div class="lesson-sub" style="font-size:11.5px;display:flex;gap:10px;align-items:center;">' + (anyDn.sun ? '<span>' + dnIcon("sun", 13, "margin-right:3px;") + 'утро</span>' : '') + (anyDn.moon ? '<span>' + dnIcon("moon", 13, "margin-right:3px;") + 'вечер</span>' : '') + '</div>' : '') + '</div>';
     html += '<div style="display:flex;gap:9px;overflow-x:auto;padding:6px 18px 10px;margin:0 -18px;scrollbar-width:none;">' +
       days.map(function (d) {
-        var dt = bkDate(d.day), on = d.day === state.bookDay, best = (d.best || []).length;
+        var dt = bkDate(d.day), on = d.day === state.bookDay, dk = dayDn(d);
         return '<button data-act="book-day" data-day="' + d.day + '" style="flex:none;width:58px;border:none;border-radius:16px;padding:8px 0 7px;font:inherit;cursor:pointer;background:var(--bg);' + (on ? ring : 'box-shadow:var(--raised-sm);') + '">' +
           '<div style="font-size:11.5px;color:' + (on ? 'var(--blue)' : 'var(--gray)') + ';">' + BK_WD[dt.getDay()] + '</div>' +
           '<div style="font:800 19px Manrope,Inter,sans-serif;margin-top:1px;color:' + (on ? 'var(--blue)' : 'var(--ink)') + ';">' + dt.getDate() + '</div>' +
-          '<div style="font-size:10px;height:13px;line-height:13px;color:' + (best ? 'oklch(78% 0.12 80)' : 'var(--gray)') + ';">' + (best ? "★" : BK_MON[dt.getMonth()].slice(0, 3)) + '</div></button>';
+          '<div style="font-size:10px;height:13px;line-height:13px;color:var(--gray);display:flex;gap:2px;justify-content:center;align-items:center;">' + (dk.sun || dk.moon ? (dk.sun ? dnIcon("sun", 11, "vertical-align:0;") : "") + (dk.moon ? dnIcon("moon", 11, "vertical-align:0;") : "") : BK_MON[dt.getMonth()].slice(0, 3)) + '</div></button>';
       }).join("") + '</div>';
     var cur = days.filter(function (d) { return d.day === state.bookDay; })[0];
     html += '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">' + cur.starts.map(function (m) {
-      var on = state.bookStart === m, best = (cur.best || []).indexOf(m) !== -1;
+      var on = state.bookStart === m, sk = dnKind(bkLocal(m, b.teacherOffset), (cur.best || []).indexOf(m) !== -1);
       return '<button data-act="book-slot" data-start="' + m + '" style="border:none;border-radius:14px;padding:12px 0;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:var(--bg);color:' + (on ? 'var(--blue)' : 'var(--ink)') + ';' + (on ? ring : 'box-shadow:var(--raised-sm);') + '">' +
-        (best ? '<span style="color:oklch(78% 0.12 80);font-size:10px;vertical-align:2px;margin-right:3px;">★</span>' : '') + bkHM(bkLocal(m, b.teacherOffset)) + '</button>';
+        (sk ? dnIcon(sk, 12, "margin-right:4px;vertical-align:-1px;") : '') + bkHM(bkLocal(m, b.teacherOffset)) + '</button>';
     }).join("") + '</div>';
     html += '<div class="lesson-sub" style="font-size:12.5px;margin:4px 2px 0;line-height:1.45;">Записаться можно минимум за 24 часа' + (b.mode === "trial" ? ". После записи время держится за тобой 1 час — оплата сразу здесь." : ".") + '</div>';
   }
@@ -4464,9 +4485,9 @@ function renderAdminWeek() {
         }).join("") + '</div>';
     }
     var hrs = '<div style="position:relative;height:' + gh + 'px;">';
-    for (var h = H0; h <= H1; h += 60) hrs += '<span style="position:absolute;right:4px;top:' + ((h - H0) * PX - 6) + 'px;font-size:9.5px;color:var(--gray);">' + (h / 60) + '</span>';
+    for (var h = H0; h <= H1; h += 60) { var hk = h < H1 ? dnKind(h, false) : ""; hrs += '<span style="position:absolute;right:3px;top:' + ((h - H0) * PX - 6) + 'px;font-size:9.5px;color:var(--gray);white-space:nowrap;">' + (hk ? dnIcon(hk, 8, "margin-right:1px;vertical-align:0;") : "") + (h / 60) + '</span>'; }
     hrs += '</div>';
-    var grid = '<div style="display:grid;grid-template-columns:24px repeat(7,1fr);">' + head + hrs + cols + '</div>';
+    var grid = '<div style="display:grid;grid-template-columns:28px repeat(7,1fr);">' + head + hrs + cols + '</div>';
     var nav = '<div style="display:flex;gap:8px;margin-bottom:10px;">' +
       '<button class="filter-btn" data-act="admin-week-prev" style="flex:1">‹ Раньше</button>' +
       '<button class="filter-btn" data-act="admin-week-now" style="flex:1">Эта неделя</button>' +
@@ -4475,7 +4496,8 @@ function renderAdminWeek() {
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:oklch(63.7% 0.052 233.5);vertical-align:-1px;margin-right:4px"></i>твои ученики</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--bgmuted);vertical-align:-1px;margin-right:4px"></i>студия</span>' +
       '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid oklch(78% 0.12 80);vertical-align:-1px;margin-right:4px"></i>пробный</span>' +
-      '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px dashed var(--gray);vertical-align:-1px;margin-right:4px"></i>личное · закрыто</span></div>';
+      '<span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;border:1px dashed var(--gray);vertical-align:-1px;margin-right:4px"></i>личное · закрыто</span>' +
+      '<span>' + dnIcon("sun", 11, "margin-right:4px;vertical-align:-1px;") + 'утро</span><span>' + dnIcon("moon", 11, "margin-right:4px;vertical-align:-1px;") + 'вечер</span></div>';
     var banner = mv ? '<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:10px;border-radius:12px;background:oklch(57.2% 0.115 43.1 / .12);border:1px solid oklch(57.2% 0.115 43.1 / .35);">' +
       '<div style="flex:1;font-size:13px;line-height:1.3;"><b>Перенос: ' + esc(mv.name || "") + '</b><br><span style="color:var(--gray)">Нажми на новое место в сетке — время округлю до 15 минут</span></div>' +
       '<button class="filter-btn" id="admw-mv-x">Отмена</button></div>' : '';
