@@ -10,7 +10,7 @@ export async function GET(request) {
   var u = new URL(request.url);
   var p = u.searchParams.get("p") || "";
   var s = u.searchParams.get("s") || "";
-  if (!/^support\/[\w.\-]+$/.test(p) || !checkFileSig(p, s)) {
+  if (!/^(support|fb)\/[\w.\-]+$/.test(p) || !checkFileSig(p, s)) {
     return new Response("Ссылка неверная", { status: 403, headers: { "content-type": "text/plain; charset=utf-8" } });
   }
   var until = Date.now() + 60 * 60 * 1000;

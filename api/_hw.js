@@ -47,6 +47,31 @@ export async function ensureHw(sql) {
   )`;
   await sql`CREATE INDEX IF NOT EXISTS hw_items_skey ON hw_items (skey, created_at)`;
   await sql`CREATE INDEX IF NOT EXISTS hw_items_status ON hw_items (status)`;
+  /* 19.12: переписка по ДЗ в приложении — сообщения Николая ученику (текст,
+     голос, видео). Файлы лежат в хранилище Blob (папка fb/), ученик видит их в
+     «Кабинет → Ответы Николая», в бот приходит копия. */
+  await sql`CREATE TABLE IF NOT EXISTS hw_msgs (
+    id BIGSERIAL PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    item_id BIGINT NOT NULL,
+    skey TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'text',
+    body TEXT NOT NULL DEFAULT '',
+    blob TEXT NOT NULL DEFAULT '',
+    mime TEXT NOT NULL DEFAULT '',
+    meta JSONB NOT NULL DEFAULT '{}',
+    delivered BOOLEAN NOT NULL DEFAULT false,
+    read_at TIMESTAMPTZ
+  )`;
+  await sql`CREATE INDEX IF NOT EXISTS hw_msgs_item ON hw_msgs (item_id, created_at)`;
+  await sql`CREATE INDEX IF NOT EXISTS hw_msgs_skey ON hw_msgs (skey, created_at)`;
+  /* код доступа ↔ чат Telegram: ученик, сдавший ДЗ со значка (без Telegram),
+     всё равно получает уведомление в бот */
+  await sql`CREATE TABLE IF NOT EXISTS hw_links (
+    code TEXT PRIMARY KEY,
+    tg_id TEXT NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
   tableReady = true;
 }
 

@@ -70,7 +70,8 @@ export default async function handler(req) {
   var skey = u.searchParams.get("student");
   if (skey) {
     var items = await sql`SELECT id, created_at, name, tg_id, is_test, cat, kind, lesson_no, topic, title, body,
-        file_type, (file_id <> '' OR meta ? 'blob') AS has_file, meta, status, checked_at, reply
+        file_type, (file_id <> '' OR meta ? 'blob') AS has_file, meta, status, checked_at, reply,
+        (SELECT count(*)::int FROM hw_msgs m WHERE m.item_id = hw_items.id) AS fb_n
       FROM hw_items WHERE skey = ${skey} ORDER BY created_at DESC LIMIT 300`;
     var out = [];
     for (var i = 0; i < items.length; i++) {
@@ -78,7 +79,7 @@ export default async function handler(req) {
       out.push({
         id: String(x.id), at: x.created_at, cat: x.cat, kind: x.kind, lessonNo: x.lesson_no, topic: x.topic,
         title: x.title, body: x.body, fileType: x.file_type, src: x.has_file ? await fileUrl(String(x.id)) : "",
-        meta: x.meta || {}, status: x.status, checkedAt: x.checked_at, reply: x.reply, test: x.is_test, canReply: !!x.tg_id
+        meta: x.meta || {}, status: x.status, checkedAt: x.checked_at, reply: x.reply, test: x.is_test, canReply: !!x.tg_id, fbN: x.fb_n || 0
       });
     }
     out.sort(function (a, b2) {

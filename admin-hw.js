@@ -76,6 +76,7 @@
     return '<i class="hw-ball" style="width:' + size + "px;height:" + size + "px;background:" + c.bg + '"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + c.svg + "</svg></i>";
   }
   window.hwBall = ball;
+  window.hwCatLabel = function (cat) { return (CAT[cat] || CAT.song).label; };
   function when(iso) {
     var d = new Date(iso), now = new Date();
     var hm = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
@@ -193,7 +194,10 @@
     } else if (it.kind === "quiz") {
       h += '<div class="hw-body" style="color:var(--gray);">Без ошибок</div>';
     }
-    if (it.reply) h += '<div class="hw-reply"><b>Твой ответ:</b>\n' + esc(it.reply) + "</div>";
+    if (it.reply && !it.fbN) h += '<div class="hw-reply"><b>Твой ответ:</b>\n' + esc(it.reply) + "</div>";
+    // 19.12: переписка по сдаче (текст, голосовые, видео) — в шторке «Ответить»
+    var nMsg = (it.fbN || 0) + (it.reply ? 1 : 0);
+    if (it.fbN) h += '<div class="hw-reply" style="cursor:pointer;" data-hw-reply="' + it.id + '"><b>Переписка:</b> ' + nMsg + " " + (nMsg % 10 === 1 && nMsg % 100 !== 11 ? "сообщение" : nMsg % 10 >= 2 && nMsg % 10 <= 4 && (nMsg % 100 < 12 || nMsg % 100 > 14) ? "сообщения" : "сообщений") + " · открыть</div>";
     h += '<div class="hw-btns">' +
       '<button type="button" data-hw-reply="' + it.id + '">Ответить</button>' +
       (it.status === "checked"
@@ -251,7 +255,9 @@
     each("[data-hw-reply]", function (el) {
       var id = el.getAttribute("data-hw-reply");
       var it = items.filter(function (x) { return x.id === id; })[0];
-      if (it) openReply(it, name);
+      if (!it) return;
+      if (window.openHwThread) openHwThread(it, name, function () { it.status = "checked"; it.fbN = (it.fbN || 0) + 1; render(); loadHwSummary(true); });
+      else openReply(it, name);
     });
   };
 

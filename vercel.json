@@ -18,6 +18,12 @@
     "api/media-upload.mjs": {
       "maxDuration": 15
     },
+    "api/hw-fb.mjs": {
+      "maxDuration": 60
+    },
+    "api/fb-upload.mjs": {
+      "maxDuration": 15
+    },
     "api/broadcast.mjs": {
       "maxDuration": 60
     }

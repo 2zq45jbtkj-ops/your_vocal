@@ -495,7 +495,7 @@ function backTarget() {
     case "lesson-home": return "courses";
     case "favorites": return "courses";
     case "lesson-soon": return "courses";
-    case "cab-lessons": case "cab-hw": case "cab-voice": case "cab-wheel": return "profile";
+    case "cab-lessons": case "cab-hw": case "cab-voice": case "cab-wheel": case "cab-fb": return "profile";
     case "doc": return "more";
     case "support": return "more";
     case "admin-hub": return "more";
@@ -2507,6 +2507,7 @@ function renderProfile() {
     case "cab-voice": body = cabBack() + '<div class="cab-screen-title">Мой голос</div>' +
       (voiceHtml || '<div class="instruction-note">Николай заполнит твой голосовой профиль после первых уроков.</div>'); break;
     case "cab-wheel": body = cabBack() + renderCabWheel(data); break;
+    case "cab-fb": body = cabBack() + (window.renderCabFb ? renderCabFb() : ""); break;
     default: body = head + renderCabMain(data);
   }
 
@@ -2517,6 +2518,7 @@ function renderProfile() {
   wireHwToggles(app);
   wireCabWheelDots(app);
   wireCabHistory(app);
+  if (state.screen === "cab-fb" && window.wireCabFb) wireCabFb(app);
   if (app.querySelector(".kp-pill")) { if (window.SEPT_LAVA) SEPT_LAVA.start(app); karUpdMarkFilled(); karUpdLoad(); }   // 17.12: последнее обновление на кнопке «Караоке»
 }
 
@@ -2526,7 +2528,7 @@ function renderProfile() {
    бота записи через baza-dannih (subscription, upcomingLessons, nextSrez,
    hwTracker), сам Mini App их не считает. */
 
-var CAB_SCREENS = ["cab-lessons", "cab-hw", "cab-voice", "cab-wheel"];
+var CAB_SCREENS = ["cab-lessons", "cab-hw", "cab-voice", "cab-wheel", "cab-fb"];
 var MONTHS_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
 var WEEKDAYS_FULL = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
 var NB = " ";
@@ -2630,6 +2632,8 @@ function renderCabMain(data) {
     // круглая обложка «КАРАОКЕ». Подпись — последнее обновление от Николая за 3 дня (karUpd*).
     karUpdButton() +
     '<div class="cab-card cab-rows">' +
+      // 19.12: ответы Николая по ДЗ (текст, голос, видео) — первой строкой, с числом новых
+      (window.fbRowHtml ? fbRowHtml() : "") +
       '<div class="cab-row" data-act="cab-voice"><div class="cab-ico">' + CAB_ICO_VOICE + '</div><div class="cab-row-txt"><b>Мой голос</b><div>Тип голоса, диапазон и цель</div></div><div class="cab-chev">›</div></div>' +
       '<div class="cab-row" data-act="cab-wheel"><div class="cab-ico">' + CAB_ICO_WHEEL + '</div><div class="cab-row-txt"><b>Колесо баланса</b><div>' + srezLine + '</div></div><div class="cab-chev">›</div></div>' +
       '<div class="cab-row" data-act="cab-pitch"><div class="cab-ico">' + CAB_ICO_PITCH + '</div><div class="cab-row-txt"><b>Распевки с проверкой</b><div>Поёшь с пианино, телефон слушает, попадаешь ли в ноты</div></div><div class="cab-chev">›</div></div>' +
@@ -7336,6 +7340,7 @@ var ACTS = {
   "go-profile": function () { go("profile"); },
   "cab-lessons": function () { go("cab-lessons"); },
   "cab-hw": function () { go("cab-hw"); },
+  "cab-fb": function () { if (window.fbResetData) fbResetData(); go("cab-fb"); },
   "cab-voice": function () { go("cab-voice"); },
   "cab-wheel": function () { state._wheelZone = null; go("cab-wheel"); },
   "cab-renew": function () { openRenew(); },
@@ -7515,7 +7520,7 @@ function render() {
     case "name": renderName(); break;
     case "courses": renderCourses(); break;
     case "favorites": renderFavorites(); break;
-    case "profile": case "cab-lessons": case "cab-hw": case "cab-voice": case "cab-wheel": renderProfile(); break;
+    case "profile": case "cab-lessons": case "cab-hw": case "cab-voice": case "cab-wheel": case "cab-fb": renderProfile(); break;
     case "questions": renderQuestions(); break;
     case "more": renderMore(); break;
     case "doc": renderDoc(); break;
@@ -7697,6 +7702,8 @@ fetch("data/lesson-01.json")
       state.chatId = u.id || state.chatId;
       if (!state.tgId) state.tgId = u.username ? "@" + u.username : String(u.id || "");
     }
+    // 19.12: кнопка «Открыть в приложении» под ответом Николая в боте → сразу «Ответы Николая»
+    if (window.fbFromLink && fbFromLink() && state.accessToken && !guestOn && !state.isAdmin) state.screen = "cab-fb";
     if (!openBookingFromLink() && !(window.openMentorFromLink && openMentorFromLink())) render();
   })
   .catch(function () {
