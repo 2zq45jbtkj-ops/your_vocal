@@ -17,12 +17,19 @@
     },
     "api/media-upload.mjs": {
       "maxDuration": 15
+    },
+    "api/broadcast.mjs": {
+      "maxDuration": 60
     }
   },
   "crons": [
     {
       "path": "/api/support-cleanup",
       "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/api/broadcast",
+      "schedule": "0 7 19 12 *"
     }
   ],
   "rewrites": [
