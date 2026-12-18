@@ -896,7 +896,7 @@
           '<div class="tr-review-t">' + h(ex.title) + "</div>" +
           '<div class="tr-sum ' + (sum.ok === true ? "ok" : sum.ok === false ? "bad" : "") + '"' + (sum.live ? ' id="tr-sum-live"' : "") + ">" + h(sum.text) + "</div>" +
           (st === "sending" && big ? '<div class="tr-prog"><div id="tr-prog-fill" style="width:' + (REC.upPct || 0) + '%"></div></div>' : "") +
-          (window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' : "") +
+          (window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' + (window.GUEST_MINE_HTML || "") : "") +
           '<div class="tr-review-btns">' +
             '<button type="button" class="tr-btn ghost" id="tr-redo">' + ico("redo", 18) + "Переснять</button>" +
             '<button type="button" class="tr-btn main" id="tr-send"' + (waiting || window.GUEST_ON || st === "sending" || st === "sent" ? " disabled" : "") + ">" + ico("send", 18) + sendTxt + "</button>" +

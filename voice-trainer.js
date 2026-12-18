@@ -672,7 +672,7 @@
           '<div class="tr-review-t">' + h(exercise().title) + "</div>" +
           '<div class="tr-sum ' + (sum.ok === true ? "ok" : sum.ok === false ? "bad" : "") + '">' + h(sum.t) + "</div>" +
           (st === "sending" && REC.big ? '<div class="tr-prog"><div id="vt-prog" style="width:' + (REC.pct || 0) + '%"></div></div>' : "") +
-          (window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' : "") +
+          (window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' + (window.GUEST_MINE_HTML || "") : "") +
           '<div class="tr-review-btns">' +
             '<button type="button" class="tr-btn ghost" id="vt-redo">Ещё раз</button>' +
             '<button type="button" class="tr-btn main" id="vt-send"' + (window.GUEST_ON || st === "sending" || st === "sent" ? " disabled" : "") + ">" + sendTxt + "</button>" +

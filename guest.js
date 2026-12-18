@@ -298,8 +298,23 @@
   }
 
   G.blockHtml = function (text) {
-    return '<div class="gd-lock"><div class="gd-lock-ic">' + LOCK_ICO + "</div><div>" + esc(text) + "</div></div>";
+    return '<div class="gd-lock"><div class="gd-lock-ic">' + LOCK_ICO + "</div><div>" + esc(text) + "</div></div>" + window.GUEST_MINE_HTML;
   };
+  /* 18.12 (Коля): ученик с доступом (бесплатным или платным) не должен застревать
+     в тест-драйве. В Telegram его узнаёт app.js сам; сюда он попадает, только если
+     открыл приложение вне Telegram без личной ссылки. Кнопка ведёт в бота — там
+     приложение откроется уже в его аккаунте. */
+  var MINE_URL = "https://t.me/your_vocal_teacher_bot?startapp";
+  window.GUEST_MINE_HTML = '<button type="button" class="gd-mine" data-gd-mine="1">Я уже занимаюсь — открыть мой аккаунт</button>';
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("[data-gd-mine]");
+    if (!b) return;
+    e.preventDefault();
+    log({ kind: "mine", label: "Нажал «Я уже занимаюсь»" });
+    var tgw = window.Telegram && window.Telegram.WebApp;
+    if (tgw && tgw.initData && tgw.openTelegramLink) { try { tgw.openTelegramLink("https://t.me/your_vocal_teacher_bot"); tgw.close(); return; } catch (er) {} }
+    location.href = MINE_URL;
+  });
   var LOCK_ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* ---------- после каждой отрисовки ---------- */
@@ -449,7 +464,8 @@
       '<div class="gd-sub gd-sub-l">' + esc(intro) + "</div>" +
       '<div class="gd-rows">' + rows + "</div>" +
       '<button type="button" class="cta terra gd-cta" data-gd-trial="tracker">Записаться на пробный урок</button>' +
-      '<button type="button" class="gd-later" data-gd-close>' + (first ? "Начать" : "Закрыть") + "</button>"
+      '<button type="button" class="gd-later" data-gd-close>' + (first ? "Начать" : "Закрыть") + "</button>" +
+      window.GUEST_MINE_HTML
     );
     Array.prototype.forEach.call(ov.querySelectorAll("[data-gd-go]"), function (b) {
       b.addEventListener("click", function () {

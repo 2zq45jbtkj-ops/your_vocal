@@ -361,7 +361,7 @@
           '<div class="tr-review-t">Громкометр' + (MT.early ? " · остановлено раньше" : "") + "</div>" +
           sum.map(function (s) { return '<div class="tr-sum ' + (s.ok === true ? "ok" : s.ok === false ? "bad" : "") + '">' + h(s.t) + "</div>"; }).join("") +
           (st === "sending" && MT.big ? '<div class="tr-prog"><div id="mt-prog" style="width:' + (MT.upPct || 0) + '%"></div></div>' : "") +
-          (MT.video && window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' : "") +
+          (MT.video && window.GUEST_ON ? '<div class="tr-sum">В тест-драйве отправка видео закрыта — она откроется после записи на занятия.</div>' + (window.GUEST_MINE_HTML || "") : "") +
           '<div class="tr-review-btns">' +
             '<button type="button" class="tr-btn ghost" id="mt-redo">Ещё раз</button>' +
             (MT.video
