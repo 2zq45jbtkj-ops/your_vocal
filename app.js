@@ -7618,17 +7618,42 @@ function whenScriptsReady(v) {
   return new Promise(function (res) { document.addEventListener("DOMContentLoaded", function () { res(v); }); });
 }
 
+/* 18.12 (Коля): ученик открыл приложение в Telegram без личной ссылки
+   (кнопка «Меню» бота, профиль бота) — ищем его карточку в базе по
+   проверенной подписи Telegram. Нашли — сразу его аккаунт, без тест-драйва. */
+var TG_FOUND_TOKEN = null;
+function tgStudentLookup() {
+  if (!tg || !tg.initData || LINK_TOKEN) return Promise.resolve();
+  try {
+    var sv = JSON.parse(localStorage.getItem("vocal-app") || "null");
+    if (sv && (sv.isAdmin || (sv.accessToken && sv.accessToken !== "00000000-0000-4000-8000-0000guest000"))) return Promise.resolve();
+  } catch (e) {}
+  if (typeof readAdminKey === "function" && readAdminKey()) return Promise.resolve();
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+  return fetch(BAZA_API + "/api/student-public?tg=1", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initData: tg.initData }), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.found && /^[0-9a-fA-F-]{36}$/.test(String(d.token || ""))) { TG_FOUND_TOKEN = String(d.token).toLowerCase(); LINK_TOKEN = TG_FOUND_TOKEN; }
+    })
+    .catch(function () {})
+    .then(function () { clearTimeout(timer); });
+}
+
 fetch("data/lesson-01.json")
   .then(function (r) {
     if (!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   })
   .then(whenScriptsReady)
+  .then(function (data) { return tgStudentLookup().then(function () { return data; }); })
   .then(function (data) {
     LESSON = data;
     LESSON_ONE = data;
     state.quizAnswers = new Array(data.quiz.questions.length).fill(null);
     loadState();
+    if (TG_FOUND_TOKEN && !state.isAdmin) { state.accessToken = TG_FOUND_TOKEN; if (state.screen === "token-entry" || state.screen === "tg") state.screen = "courses"; }
     // Тест-драйв из Instagram (guest.js): гость без кода доступа
     var guestOn = !!(window.GUEST && GUEST.boot());
     if (!guestOn) autoMergeOwnCards();
