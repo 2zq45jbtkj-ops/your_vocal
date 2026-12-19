@@ -288,7 +288,7 @@ function renderKaraokeList() {
     if (n > KAR_WARN) items.push({ kind: "warn", count: n, limit: KAR_LIMIT });
     // тест-драйв (guest.js): гость только смотрит и поёт — без «Добавить трек»
     if (n < KAR_LIMIT && !window.GUEST_ON) items.push({ kind: "add" });
-    body = (!KAR.songs.length ? '<div class="instruction-note" style="margin-bottom:16px;">Здесь появятся песни, над которыми ты работаешь с Николаем, когда он добавит к ним минус.</div>' : "") +
+    body = (!KAR.songs.length ? '<div class="instruction-note" style="margin-bottom:16px;">Здесь будут песни, над которыми ты работаешь. Добавь свою кнопкой «Добавить трек» — или их добавит Николай.</div>' : "") +
       '<div data-trk-grid></div>';
   }
   app.innerHTML = '<div style="padding:var(--screen-top) 20px 130px;">' + cabBack() +

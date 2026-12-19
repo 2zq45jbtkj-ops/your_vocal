@@ -1756,3 +1756,7 @@ button.ls-tile:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .lm-ic { animation: none; } }
 .lm-plain .lm-ring { margin-bottom: 22px; }
 .lm-card .lm-checks + * { margin-top: 0; }
+/* 19.12: в тесте картинка-вопрос не выше трети экрана — иначе варианты ответа
+   уезжали под кнопку «Далее» и Dock, и ученик их не видел */
+.quiz-anim .banim-fig svg, .quiz-anim svg, .quiz-anim canvas { max-height: 32vh; width: auto; max-width: 100%; margin: 0 auto; }
+.quiz-anim .banim-fig { display: flex; justify-content: center; }

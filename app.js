@@ -2437,6 +2437,8 @@ function renderProfile() {
   var initials = name.split(" ").filter(Boolean).slice(0,2).map(function(w){return w[0];}).join("").toUpperCase();
   var status = student ? student.status : "";
   var statusLabel = { active: "Активный", trial: "Пробный", pause: "Пауза" }[status] || status;
+  // 19.12: у гостя тест-драйва нет абонемента — «Активный» сбивал с толку
+  if (window.GUEST_ON) statusLabel = "Тест-драйв";
 
   // Блок голосового профиля.
   // Две разные цели, и путать их нельзя: первичная — чего хочет сам ученик,
