@@ -522,7 +522,8 @@ function backTarget() {
     case "admin-plan": return "admin-plans";
     case "karaoke": return "profile";
     case "token-entry": return state._afterAdminLogin ? "karaoke" : null;
-    case "karaoke-play": return (window.KAR && KAR.fromAdmEdit) ? "admin-karaoke-edit" : "karaoke";
+    case "karaoke-play": return (window.KAR && KAR.fromAdmEdit) ? "admin-karaoke-edit" : (window.KAR && KAR.fromSongAdd) ? "song-add" : "karaoke";
+    case "song-add": return "karaoke";
     case "pitch": return "profile";
     case "bylo": return "profile";
     case "trainer": case "trainer-ex": case "trainer-rec": case "trainer-done": return window.trainerBackTarget ? trainerBackTarget() : "profile";
@@ -7547,6 +7548,7 @@ function render() {
     case "admin-vac": if (window.renderAdminVac) renderAdminVac(); break;
     case "admin-groups": if (window.renderAdminGroups) renderAdminGroups(); break;
     case "admin-free": if (window.renderAdminFree) renderAdminFree(); break;
+    case "song-add": if (window.renderSongAdd) renderSongAdd(); else go("karaoke"); break;
     case "admin-ext": if (window.renderAdminExt) renderAdminExt(); break;
     case "admin-hw": if (window.renderAdminHw) renderAdminHw(); break;
     case "admin-hw-st": if (window.renderAdminHwStudent) renderAdminHwStudent(); break;

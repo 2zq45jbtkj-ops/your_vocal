@@ -169,6 +169,7 @@ export default async function handler(req) {
     try { body = await req.json(); } catch (e) { return json({ ok: false, error: "Bad JSON" }, 400); }
     if (body.meta) return saveMeta(sql, body, siteAuth, session);
     if (body.stu) return saveStu(sql, body, session);
+    if (body.added) return notifyAdded(body, session);
     if (body.review) return saveReview(sql, body, siteAuth);
     if (!(await isTeacher(siteAuth))) return json({ ok: false, error: "Только преподаватель" }, 403);
     var songId = String(body.songId || "").slice(0, 80);
@@ -388,6 +389,32 @@ async function saveStu(sql, body, session) {
       "\n\nПроверить: Админ → Разметка караоке → ученик → песня → «Проверить в караоке».");
   }
   return json({ ok: true, stu: { lines: lines, status: status, review: null } });
+}
+
+/* 19.12 (Николай): ученик сам добавил песню (минус, плюс, текст, тап) — коротко Николаю в бот,
+   с кнопкой в приложение. Песня должна быть своя (проверяет baza-dannih по сессии). */
+async function notifyAdded(body, session) {
+  var songId = String(body.songId || "").slice(0, 80);
+  if (!songId) return json({ ok: false, error: "songId required" }, 400);
+  var song = await stuSong(session, songId);
+  if (!song) return json({ ok: false, error: "Не твоя песня" }, 403);
+  var u = await tgUser(body.initData);
+  var name = String(body.name || (u ? [u.first_name, u.last_name].filter(Boolean).join(" ") : "") || "Ученик").slice(0, 120);
+  var token = process.env.TELEGRAM_BOT_TOKEN, admin = process.env.ADMIN_CHAT_ID;
+  if (!token || !admin) return json({ ok: true, sent: false });
+  var app = "https://your-vocal.vercel.app/";
+  try {
+    await fetch("https://api.telegram.org/bot" + token + "/sendMessage", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: admin,
+        text: "🎵 Новая песня от ученика\n" + name + " · «" + String(song.title || "Песня").slice(0, 200) + (song.artist ? "» — " + song.artist : "»") +
+          "\nМинус, плюс, текст и тап готовы.\n\nПроверить: Админ → Разметка караоке → " + name + ".",
+        reply_markup: { inline_keyboard: [[{ text: "📱 Открыть в приложении", web_app: { url: app + "?adm=1" } }]] }
+      })
+    });
+  } catch (e) { return json({ ok: true, sent: false }); }
+  return json({ ok: true, sent: true });
 }
 
 /* 17.12: «последнее обновление» для кнопки «Караоке» в Кабинете (просьба Николая).

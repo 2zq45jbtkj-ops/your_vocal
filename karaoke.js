@@ -298,6 +298,9 @@ function renderKaraokeList() {
   var trkOpts = {
     onOpen: function (it) {
       if (it.kind === "draft") { karOpenAdmEdit(it.song); return; }
+      KAR.fromSongAdd = false;
+      // 19.12: недоделанная песня ученика — на экран «Новая песня», а не в караоке
+      if (!state.isAdmin && window.SongAdd && SongAdd.incomplete(it.song)) { SongAdd.open(it.song); return; }
       KAR.song = it.song;
       KAR.fromAdmEdit = false; KAR.startK = null; KAR.tapMode = false;
       go("karaoke-play");
@@ -307,7 +310,7 @@ function renderKaraokeList() {
     },
     // Николай — прежний путь (экран песни); ученик — выбирает файл минуса
     // на телефоне, остальное приложение сделает само (TrackUpload).
-    onAdd: function (el) { if (canAdd) karAddTrack(el, ownCard); else TrackUpload.pick(el); }
+    onAdd: function (el) { if (canAdd) karAddTrack(el, ownCard); else if (window.SongAdd) SongAdd.open(null); else TrackUpload.pick(el); }
   };
   if (window.GUEST_ON) delete trkOpts.onEdit;
   TrackGrid.mount(app.querySelector("[data-trk-grid]"), items, trkOpts);
@@ -967,7 +970,7 @@ function karPaintChips() {
     '<span class="gch kset-ch" data-kp="settings" role="button" aria-label="Настройки: тональность, темп, пометки, фон">' + KAR_SET_ICO + "Настройки</span>" +
     '<span class="kslot r"></span>';
   var vc = chs.querySelector('[data-kp="voice"]');
-  if (vc) vc.onclick = function () { karSetVoice(!KE.voice); karToast(KE.voice ? "С голосом Николая" : "Без голоса — поёшь ты"); };
+  if (vc) vc.onclick = function () { karSetVoice(!KE.voice); karToast(KE.voice ? (KE.song.addedBy === "student" ? "С голосом артиста" : "С голосом Николая") : "Без голоса — поёшь ты"); };
   chs.querySelector('[data-kp="settings"]').onclick = karOpenSettings;
   if (window.krFab) krFab(); // кнопка записи справа внизу, как в распевках (25.11)
 }
@@ -1550,6 +1553,7 @@ function karAdmLoadSongs() {
   });
 }
 
+var KADM_TRASH = '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 4h11M6.5 4V2.6h3V4M4 4l.7 9.4h6.6L12 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function renderAdminKaraokeSongs() {
   var st = KAR.adm.student;
   if (!st) { go("admin-karaoke"); return; }
@@ -1565,13 +1569,32 @@ function renderAdminKaraokeSongs() {
         var cu = trkCoverUrl(s);
         return '<div class="lesson-card" data-kadm-song="' + k + '">' +
           (cu ? '<div class="lesson-dot kadm-cov"><img src="' + esc(cu) + '" alt=""></div>' : '<div class="lesson-dot" style="background:oklch(57.2% 0.115 43.1);">♪</div>') +
-          '<div class="lesson-body"><div class="lesson-name">' + esc(s.title || "Песня") + (s.artist ? " · " + esc(s.artist) : "") + '</div><div class="lesson-sub">' + esc(sub) + "</div></div>" + SVG.chevronRight + "</div>";
+          '<div class="lesson-body"><div class="lesson-name">' + esc(s.title || "Песня") + (s.artist ? " · " + esc(s.artist) : "") + '</div><div class="lesson-sub">' + esc(sub) + "</div></div>" +
+          // 19.12 (Николай): маленькая корзина, удаляет со второго нажатия
+          '<button type="button" class="kadm-del" data-kadm-del="' + k + '" aria-label="Удалить песню">' + KADM_TRASH + "</button>" + SVG.chevronRight + "</div>";
       }).join("") +
       '<button class="cta" data-kadm="new" style="margin-top:6px;">+ Новая песня</button>';
   }
   app.innerHTML = karAdmTop("Разметка караоке", st.name) +
     '<div style="padding:8px 16px 130px;display:flex;flex-direction:column;gap:10px;">' + body + "</div>";
   wireActs();
+  Array.prototype.forEach.call(app.querySelectorAll("[data-kadm-del]"), function (bt) {
+    bt.onclick = function (ev) {
+      ev.stopPropagation();
+      var s = KAR.adm.songs[parseInt(bt.getAttribute("data-kadm-del"), 10)];
+      if (!s || bt.disabled) return;
+      if (!bt.classList.contains("armed")) {
+        bt.classList.add("armed"); bt.innerHTML = "Удалить?";
+        setTimeout(function () { if (bt.isConnected && bt.classList.contains("armed") && !bt.disabled) { bt.classList.remove("armed"); bt.innerHTML = KADM_TRASH; } }, 4000);
+        return;
+      }
+      bt.disabled = true; bt.innerHTML = "…";
+      trkDelete(s).then(function () { KAR.songs = null; trkHaptic(); render(); }).catch(function () {
+        bt.disabled = false; bt.classList.remove("armed"); bt.innerHTML = KADM_TRASH;
+        karToast("Не удалилось. Если ты давно не входил, войди в режим админа заново.", true);
+      });
+    };
+  });
   Array.prototype.forEach.call(app.querySelectorAll("[data-kadm-song]"), function (el) {
     el.onclick = function () {
       KAR.adm.song = KAR.adm.songs[parseInt(el.getAttribute("data-kadm-song"), 10)];

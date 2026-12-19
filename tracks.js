@@ -215,7 +215,8 @@ var TrackCard = {
       : '<div class="trk-ph">' + TRK_ICO.note + (adm ? '<span>Добавьте обложку вручную</span>' : "") + "</div>";
     // 20.11 (Николай): сверху название песни, под ним исполнитель
     var line1 = lb.title || lb.artist, line2 = lb.title ? (lb.artist || "") : "";
-    var badge = it.kind === "draft" ? '<span class="trk-badge">нет минуса</span>' : "";
+    var badge = it.kind === "draft" ? '<span class="trk-badge">нет минуса</span>'
+      : (!state.isAdmin && window.SongAdd && SongAdd.incomplete(s) ? '<span class="trk-badge">доделать</span>' : "");
     var label = (it.kind === "draft" ? "Открыть песню: " : "Петь: ") + (lb.artist ? lb.artist + " — " : "") + lb.title;
     return '<div class="trk-card' + (it.kind === "draft" ? " trk-draft" : "") + '"' + tint + ' role="button" tabindex="0" aria-label="' + esc(label) + '">' +
       '<div class="trk-tint"></div>' +
@@ -387,6 +388,23 @@ function trkHide(song) {
   });
 }
 
+/* 19.12 (Николай): удалить трек совсем — у Николая любой, у ученика только свой
+   (добавленный им самим). Песни Николая ученик по-прежнему только убирает из приложения. */
+function trkCanDelete(song) { return trkTeacher() || (song && song.addedBy === "student"); }
+function trkDelete(song) {
+  var path = "/api/player-tracks?id=" + encodeURIComponent(song.id);
+  var p = trkTeacher() ? karAdmFetch(path, { method: "DELETE" }) : karSession().then(function (sess) {
+    return fetch(BAZA_API + path, { method: "DELETE", headers: { "X-Player-Session": sess } }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  });
+  return p.then(function () {
+    ["songs", "drafts"].forEach(function (k) {
+      if (Array.isArray(KAR[k])) KAR[k] = KAR[k].filter(function (x) { return x.id !== song.id; });
+    });
+    if (KAR.adm && Array.isArray(KAR.adm.songs)) KAR.adm.songs = KAR.adm.songs.filter(function (x) { return x.id !== song.id; });
+    KAR.appCount = karAppCount((KAR.songs || []).concat(KAR.drafts || []));
+  });
+}
+
 /* ---------- TrackEditSheet ----------
    Николай: исполнитель, название, обложка, «Текст, минус и разметка», убрать.
    Ученик (любой свой трек, и от Николая тоже): исполнитель, название, обложка, убрать. */
@@ -412,7 +430,8 @@ var TrackEditSheet = {
           : '<div class="hw-sheet-sub">' + esc(lb.artist || "") + (lb.artist ? " · " : "") + "трек от Николая. Если он больше не нужен на занятиях, убери его, чтобы освободить место.</div>") +
         '<div class="trk-err" id="trk-err" role="alert"></div>' +
         (onFull ? '<button class="trk-sheet-link" type="button" data-trs="full">Текст, минус и разметка<span>›</span></button>' : "") +
-        '<button class="trk-sheet-del" type="button" data-trs="hide">Убрать из приложения</button>' +
+        (window.SongAdd && !trkTeacher() ? '<button class="trk-sheet-link" type="button" data-trs="lyr">Текст и разметка (тап)<span>›</span></button>' : "") +
+        '<button class="trk-sheet-del" type="button" data-trs="hide">' + (trkCanDelete(song) ? "Удалить трек" : "Убрать из приложения") + "</button>" +
         '<div class="trk-sheet-row"><button class="trk-sheet-cancel" type="button" data-trs="cancel">' + (canEdit ? "Отмена" : "Закрыть") + "</button>" +
           (canEdit ? '<button class="cta" type="button" data-trs="save">Сохранить</button>' : "") + "</div>" +
       "</div>";
@@ -427,19 +446,22 @@ var TrackEditSheet = {
     if (full) full.onclick = function () { close(); onFull(); };
 
     // «Убрать» — со второго нажатия: случайный тап не должен стирать трек
-    var hide = ov.querySelector('[data-trs="hide"]'), armed = false;
+    var lyr = ov.querySelector('[data-trs="lyr"]');
+    if (lyr) lyr.onclick = function () { close(); SongAdd.open(song); };
+    var hide = ov.querySelector('[data-trs="hide"]'), armed = false, del = trkCanDelete(song);
+    var L0 = del ? "Удалить трек" : "Убрать из приложения";
     hide.onclick = function () {
       if (!armed) {
         armed = true; hide.classList.add("armed");
-        hide.textContent = "Точно убрать? Нажми ещё раз";
+        hide.textContent = del ? "Точно удалить? Нажми ещё раз" : "Точно убрать? Нажми ещё раз";
         err.textContent = "";
-        setTimeout(function () { if (armed && hide.isConnected) { armed = false; hide.classList.remove("armed"); hide.textContent = "Убрать из приложения"; } }, 4000);
+        setTimeout(function () { if (armed && hide.isConnected) { armed = false; hide.classList.remove("armed"); hide.textContent = L0; } }, 4000);
         return;
       }
-      hide.disabled = true; hide.textContent = "Убираю…";
-      trkHide(song).then(function () { close(); trkHaptic(); render(); }).catch(function () {
-        hide.disabled = false; armed = false; hide.classList.remove("armed"); hide.textContent = "Убрать из приложения";
-        err.textContent = "Не получилось убрать. Проверь интернет и попробуй ещё раз.";
+      hide.disabled = true; hide.textContent = del ? "Удаляю…" : "Убираю…";
+      (del ? trkDelete(song) : trkHide(song)).then(function () { close(); trkHaptic(); render(); }).catch(function () {
+        hide.disabled = false; armed = false; hide.classList.remove("armed"); hide.textContent = L0;
+        err.textContent = del ? "Не получилось удалить. Проверь интернет и попробуй ещё раз." : "Не получилось убрать. Проверь интернет и попробуй ещё раз.";
       });
     };
 
