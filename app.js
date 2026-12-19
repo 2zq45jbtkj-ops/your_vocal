@@ -3593,6 +3593,12 @@ function renderMore() {
       iconBg: "var(--bg)"
     },
     {
+      // 19.12 (Коля): значок на экран «Домой» по личному адресу — без него Safari открывал пробный режим (home-icon.js)
+      label: "Значок на экран «Домой»", isLink: true, homeIcon: true,
+      icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="4" y="1.5" width="8" height="13" rx="2" stroke="' + B + '" stroke-width="1.4"/><path d="M8 5v4.2M6.2 7.4L8 9.2l1.8-1.8" stroke="' + T + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      iconBg: "var(--bg)"
+    },
+    {
       label: "Написать в поддержку", isLink: true, support: true,
       icon: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v8H5l-3 3V3z" stroke="' + supportIconColor + '" stroke-width="1.4" stroke-linejoin="round"/></svg>',
       iconBg: "var(--bg)"
@@ -3620,6 +3626,7 @@ function renderMore() {
   ];
   // Тест-драйв: никаких входов по коду (Николай, 20.11)
   if (window.GUEST_ON) items = items.filter(function (it) { return !it.reset; });
+  if (!(typeof homeIconAvailable === "function" && homeIconAvailable())) items = items.filter(function (it) { return !it.homeIcon; });
   // Виден только Николаю (chatId === ADMIN_CHAT_ID на сервере) — скрыт от учеников.
   // 26.11 (Николай): один пункт «Админ» вместо тумблера и «Панели админа» —
   // нажал и сразу внутри: Сегодня, Расписание, ученики и всё остальное.
@@ -3688,6 +3695,7 @@ function renderMore() {
       if (item.peekEntry) { openPeek(); return; }
       if (item.adminToggle) { setAdminOn(!state.isAdmin); return; }
       if (item.support) { openSupport(); return; }
+      if (item.homeIcon) { if (typeof openHomeIcon === "function") openHomeIcon(); return; }
     });
   });
   wireActs();
